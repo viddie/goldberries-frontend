@@ -29,7 +29,7 @@ import { getErrorFromMultiple } from "../basic";
 import { PlayerChip } from "../goldberries";
 
 import { LikeStateSelect } from "./LikeStateSelect";
-import { WISHLIST_STATE_COLORS } from "./WishlistCard";
+import { WISHLIST_STATE_COLORS, WISHLIST_STATE_SORT_ORDER } from "./WishlistCard";
 
 //#region LikeButton
 export function LikeButton({ challengeId, sx }) {
@@ -51,7 +51,7 @@ export function LikeButton({ challengeId, sx }) {
   const deleteLikeMutation = useDeleteChallengeLike();
 
   const challenge = getQueryData(challengeQuery);
-  const likes = getQueryData(likesQuery) ?? [];
+  const likes = sortLikesForDisplay(getQueryData(likesQuery) ?? []);
 
   const isLoading = challengeQuery.isLoading || likesQuery.isLoading;
   const isError = challengeQuery.isError || likesQuery.isError;
@@ -271,6 +271,21 @@ export function LikeButton({ challengeId, sx }) {
       </Tooltip>
     </ButtonGroup>
   );
+}
+//#endregion
+
+//#region Sorting
+function getLikeSortRank(like) {
+  if (!like.is_wishlist) return 99;
+  return WISHLIST_STATE_SORT_ORDER[like.state] ?? 98;
+}
+
+function sortLikesForDisplay(likes) {
+  return [...likes].sort((a, b) => {
+    const rankDiff = getLikeSortRank(a) - getLikeSortRank(b);
+    if (rankDiff !== 0) return rankDiff;
+    return new Date(b.date_created) - new Date(a.date_created);
+  });
 }
 //#endregion
 

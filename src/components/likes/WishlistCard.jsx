@@ -19,6 +19,8 @@ export const WISHLIST_STATE_COLORS = {
   soon: "#d4a000",
   backlog: "#484848",
 };
+
+export const WISHLIST_STATE_SORT_ORDER = { current: 0, soon: 1, on_hold: 2, backlog: 3 };
 //#endregion
 
 //#region WishlistCard

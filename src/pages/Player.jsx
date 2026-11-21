@@ -86,7 +86,7 @@ import { BadgeDisplay } from "../components/badge";
 import { CustomMenu } from "../components/Menu";
 import { PlaceholderImage } from "../components/PlaceholderImage";
 import { COUNTRY_CODES_SHORT } from "../util/country_codes";
-import { WishlistCard, WishlistTable, FormWishlistLike } from "../components/likes";
+import { WishlistCard, WishlistTable, FormWishlistLike, WISHLIST_STATE_SORT_ORDER } from "../components/likes";
 import { useModal, CustomModal } from "../hooks/useModal";
 import { PlayerStatsTabs } from "../components/player_stats";
 
@@ -491,7 +491,6 @@ function PlayerCurrentlyPlaying({ id, sx }) {
 //#endregion
 
 //#region Wishlist
-const WISHLIST_STATE_SORT_ORDER = { current: 0, soon: 1, on_hold: 2, backlog: 3 };
 const WISHLIST_PROMINENT_MAX = 4;
 
 function sortWishlistLikes(likes) {
