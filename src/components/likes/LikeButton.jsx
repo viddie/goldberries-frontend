@@ -29,7 +29,7 @@ import { getErrorFromMultiple } from "../basic";
 import { PlayerChip } from "../goldberries";
 
 import { LikeStateSelect } from "./LikeStateSelect";
-import { WISHLIST_STATE_COLORS, WISHLIST_STATE_SORT_ORDER } from "./WishlistCard";
+import { WISHLIST_STATE_COLORS, WISHLIST_STATE_SORT_ORDER, WishlistDetailsTooltip } from "./WishlistCard";
 
 //#region LikeButton
 export function LikeButton({ challengeId, sx }) {
@@ -319,11 +319,11 @@ function LikePlayerChip({ like }) {
     <Stack direction="row" alignItems="center" gap={0.5}>
       <PlayerChip player={like.player} size="small" />
       {like.is_wishlist && (
-        <FontAwesomeIcon
-          icon={faStarOfLife}
-          size="xs"
-          style={{ color: color, flexShrink: 0, marginRight: 1.0 }}
-        />
+        <WishlistDetailsTooltip like={like} placement="right" fallbackPlacements={["left", "bottom", "top"]}>
+          <Box component="span" sx={{ display: "inline-flex", flexShrink: 0, cursor: "default" }}>
+            <FontAwesomeIcon icon={faStarOfLife} size="xs" style={{ color: color, marginRight: 1.0 }} />
+          </Box>
+        </WishlistDetailsTooltip>
       )}
     </Stack>
   );

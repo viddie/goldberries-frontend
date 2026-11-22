@@ -1,6 +1,6 @@
 import { faClock, faEdit, faFlagCheckered } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Box, Chip, IconButton, LinearProgress, Stack, Typography } from "@mui/material";
+import { Box, Chip, IconButton, LinearProgress, Stack, Tooltip, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -139,6 +139,33 @@ export function WishlistDetails({ like }) {
         </Typography>
       )}
     </Stack>
+  );
+}
+//#endregion
+
+//#region WishlistDetailsTooltip
+export function WishlistDetailsTooltip({ like, placement = "bottom", fallbackPlacements, children }) {
+  return (
+    <Tooltip
+      title={<WishlistDetails like={like} />}
+      placement={placement}
+      arrow
+      slotProps={{
+        popper: fallbackPlacements
+          ? { modifiers: [{ name: "flip", options: { fallbackPlacements } }] }
+          : undefined,
+        tooltip: {
+          sx: {
+            backgroundColor: "#2d2d2d",
+            border: "1px solid rgba(255,255,255,0.12)",
+            maxWidth: "360px",
+            "& .MuiTooltip-arrow": { color: "#2d2d2d" },
+          },
+        },
+      }}
+    >
+      {children}
+    </Tooltip>
   );
 }
 //#endregion

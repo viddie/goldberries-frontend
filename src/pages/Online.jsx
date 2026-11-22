@@ -59,7 +59,7 @@ import {
   ObjectiveIcon,
   PlayerLink,
 } from "../components/goldberries";
-import { WishlistDetails } from "../components/likes";
+import { WishlistDetailsTooltip } from "../components/likes";
 import {
   getCampaignName,
   getChallengeCampaign,
@@ -793,21 +793,7 @@ function ChallengeCell({ status, mode, wishlist = [], alignRight = false }) {
         </Box>
       </Typography>
       {wishlistEntry !== null && (
-        <Tooltip
-          title={<WishlistDetails like={wishlistEntry} />}
-          placement="bottom"
-          arrow
-          slotProps={{
-            tooltip: {
-              sx: {
-                backgroundColor: "#2d2d2d",
-                border: "1px solid rgba(255,255,255,0.12)",
-                maxWidth: "360px",
-                "& .MuiTooltip-arrow": { color: "#2d2d2d" },
-              },
-            },
-          }}
-        >
+        <WishlistDetailsTooltip like={wishlistEntry}>
           <Typography
             variant="body2"
             color="text.secondary"
@@ -817,7 +803,7 @@ function ChallengeCell({ status, mode, wishlist = [], alignRight = false }) {
             {t("wishlist")}
             <FontAwesomeIcon icon={faInfoCircle} />
           </Typography>
-        </Tooltip>
+        </WishlistDetailsTooltip>
       )}
     </Stack>
   );
