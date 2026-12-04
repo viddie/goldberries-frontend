@@ -612,6 +612,12 @@ export const COLLECTIBLES = [
         displayName: "Redless Berry",
         icon: "/icons/redless_berry.png",
       },
+      {
+        value: "17",
+        name: "Theo Berry",
+        displayName: "Theo Berry",
+        icon: "/icons/theoberry.png",
+      },
     ],
   },
   {
