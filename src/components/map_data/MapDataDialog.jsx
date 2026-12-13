@@ -30,12 +30,13 @@ export function MapDataDialog({ mapId, binPath, campaignId, initialRoom, onRoomN
   const query = useGetMapData(mapId, { campaignId, binPath });
   const mapData = getQueryData(query);
   const antiSpoilerMode = useViewerStore((s) => s.antiSpoilerMode);
+  const showFillerRooms = useViewerStore((s) => s.showFillerRooms);
 
   const rooms = useMemo(() => {
     if (!mapData) return [];
-    const allRooms = extractRooms(mapData);
+    const allRooms = extractRooms(mapData, showFillerRooms);
     return antiSpoilerMode ? allRooms.filter((r) => !isRoomHidden(r)) : allRooms;
-  }, [mapData, antiSpoilerMode]);
+  }, [mapData, antiSpoilerMode, showFillerRooms]);
 
   return (
     <Stack spacing={2}>
@@ -443,17 +444,12 @@ function SolidTilesCanvas({ solidsText, roomWidth, roomHeight, scale = 4 }) {
 //#endregion
 
 //#region Data extraction utilities
-const fillerRoomEntities = new Set(["player", "VivHelper/InterRoomSpawner"]);
-export function extractRooms(mapData) {
+const spawnEntities = new Set(["player", "VivHelper/InterRoomSpawner", "ChroniaHelper/CustomSpawnPoint"]);
+export function extractRooms(mapData, includeFiller = false) {
   const levelsNode = mapData.children?.find((c) => c.name === "levels");
   if (!levelsNode) return [];
 
   return levelsNode.children
-    .filter((level) => {
-      // Filter out filler rooms (rooms without a player entity)
-      const entitiesNode = level.children?.find((c) => c.name === "entities");
-      return entitiesNode?.children?.some((e) => fillerRoomEntities.has(e.name)) ?? false;
-    })
     .map((level) => {
       const attr = level.attributes || {};
       const entitiesNode = level.children?.find((c) => c.name === "entities");
@@ -475,8 +471,10 @@ export function extractRooms(mapData) {
         entities,
         triggers,
         solidsText,
+        isFiller: !entities.some((e) => spawnEntities.has(e.name)),
       };
-    });
+    })
+    .filter((room) => includeFiller || !room.isFiller);
 }
 
 //#endregion

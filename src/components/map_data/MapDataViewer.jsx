@@ -22,7 +22,8 @@ const ROOM_COLORS = [
 ];
 
 export function MapDataViewer({ mapData, campaign, map, initialRoom, onRoomNavigate }) {
-  const allRooms = extractRooms(mapData);
+  const showFillerRooms = useViewerStore((s) => s.showFillerRooms);
+  const allRooms = extractRooms(mapData, showFillerRooms);
   const antiSpoilerMode = useViewerStore((s) => s.antiSpoilerMode);
   const debugMode = useViewerStore((s) => s.debugMode);
   const rooms = useMemo(
@@ -56,7 +57,7 @@ export function MapDataViewer({ mapData, campaign, map, initialRoom, onRoomNavig
     if (allReady && !initialFocusDone.current && rooms.length > 0) {
       initialFocusDone.current = true;
       const targetRoom = initialRoom ? rooms.find((r) => r.name === initialRoom) : null;
-      navigateToRoom(targetRoom ?? rooms[0]);
+      navigateToRoom(targetRoom ?? rooms.find((r) => !r.isFiller) ?? rooms[0]);
     }
   }, [allReady, rooms, navigateToRoom, initialRoom]);
 

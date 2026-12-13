@@ -40,6 +40,8 @@ export function ViewerSettings() {
   const setDebugMode = useViewerStore((s) => s.setDebugMode);
   const antiSpoilerMode = useViewerStore((s) => s.antiSpoilerMode);
   const setAntiSpoilerMode = useViewerStore((s) => s.setAntiSpoilerMode);
+  const showFillerRooms = useViewerStore((s) => s.showFillerRooms);
+  const setShowFillerRooms = useViewerStore((s) => s.setShowFillerRooms);
   const shownIgnoreGroups = useViewerStore((s) => s.shownIgnoreGroups);
   const toggleIgnoreGroup = useViewerStore((s) => s.toggleIgnoreGroup);
   const setShownIgnoreGroups = useViewerStore((s) => s.setShownIgnoreGroups);
@@ -174,6 +176,18 @@ export function ViewerSettings() {
                 />
               }
               label="Anti-spoiler mode"
+              sx={{ display: "flex", mb: 0.5 }}
+              slotProps={{ typography: { variant: "body2" } }}
+            />
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={showFillerRooms}
+                  onChange={(e) => setShowFillerRooms(e.target.checked)}
+                  size="small"
+                />
+              }
+              label="Show filler rooms"
               sx={{ display: "flex", mb: 1 }}
               slotProps={{ typography: { variant: "body2" } }}
             />

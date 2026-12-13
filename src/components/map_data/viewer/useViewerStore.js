@@ -71,6 +71,10 @@ export const useViewerStore = create(
       antiSpoilerMode: true,
       setAntiSpoilerMode: (v) => set({ antiSpoilerMode: v }),
 
+      // Show filler rooms — rooms without any spawn entity
+      showFillerRooms: false,
+      setShowFillerRooms: (v) => set({ showFillerRooms: v }),
+
       // Grid type: "tile" | "pixel" | "none"
       gridType: "tile",
       setGridType: (v) => set({ gridType: v }),
@@ -96,6 +100,7 @@ export const useViewerStore = create(
         showUnhandledTriggers: state.showUnhandledTriggers,
         debugMode: state.debugMode,
         antiSpoilerMode: state.antiSpoilerMode,
+        showFillerRooms: state.showFillerRooms,
         gridType: state.gridType,
         shownIgnoreGroups: state.shownIgnoreGroups,
       }),

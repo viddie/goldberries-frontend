@@ -29,7 +29,8 @@ const UNHANDLED_PAGE_SIZE = 50;
 export function ViewerSidebar({ mapData, onRoomNavigate }) {
   const [tab, setTab] = useState("rooms");
   const [unhandledPage, setUnhandledPage] = useState(0);
-  const allRooms = extractRooms(mapData);
+  const showFillerRooms = useViewerStore((s) => s.showFillerRooms);
+  const allRooms = extractRooms(mapData, showFillerRooms);
   const allCollectibles = useMemo(() => extractCollectibles(mapData), [mapData]);
   const antiSpoilerMode = useViewerStore((s) => s.antiSpoilerMode);
   const debugMode = useViewerStore((s) => s.debugMode);
