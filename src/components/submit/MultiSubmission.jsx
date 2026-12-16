@@ -112,6 +112,7 @@ export function MultiSubmission() {
         player_notes: mapData.player_notes,
         raw_session_url: mapData.raw_session_url,
         suggested_difficulty_id: mapData.suggested_difficulty_id,
+        is_personal: mapData.is_personal,
         proof_url: mapData.proof_url !== "" ? mapData.proof_url : data.proof_url,
         date_achieved: mapData.date_achieved,
         time_taken: timeTakenFormatted,
@@ -186,6 +187,7 @@ export function MultiSubmission() {
           raw_session_url: "",
           proof_url: "",
           suggested_difficulty_id: null,
+          is_personal: false,
           date_achieved: new Date().toISOString(),
           time_taken: "",
           like_challenge: false,
@@ -504,9 +506,27 @@ function MultiSubmissionMapRow({ mapData, multiVideo = false, index, updateMapDa
           />
         </TableCell>
         <TableCell width={1}>
-          <Button variant="text" onClick={() => setExpanded(!expanded)}>
-            {expanded ? <FontAwesomeIcon icon={faChevronDown} /> : <FontAwesomeIcon icon={faChevronLeft} />}
-          </Button>
+          <Stack direction="row" alignItems="center">
+            <Tooltip title={t("remove_map")}>
+              <IconButton
+                color="error"
+                sx={{ width: 40, height: 40 }}
+                onClick={() => {
+                  setExpanded(false);
+                  deleteRow(index);
+                }}
+              >
+                <FontAwesomeIcon icon={faXmark} />
+              </IconButton>
+            </Tooltip>
+            <IconButton
+              color="primary"
+              sx={{ width: 40, height: 40 }}
+              onClick={() => setExpanded(!expanded)}
+            >
+              <FontAwesomeIcon icon={expanded ? faChevronDown : faChevronLeft} />
+            </IconButton>
+          </Stack>
         </TableCell>
       </TableRow>
       <TableRow
@@ -545,7 +565,7 @@ function MultiSubmissionMapRow({ mapData, multiVideo = false, index, updateMapDa
                     },
                   }}
                 >
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={5} sx={{ pr: 1, borderBottom: "unset" }}>
                     <TextField
                       label={t_fs("player_notes")}
                       value={mapData.player_notes}
@@ -553,7 +573,7 @@ function MultiSubmissionMapRow({ mapData, multiVideo = false, index, updateMapDa
                       fullWidth
                     />
                   </TableCell>
-                  <TableCell>
+                  <TableCell sx={{ px: 1, borderBottom: "unset" }}>
                     <DifficultySelectControlled
                       label={t_a("components.difficulty_select.label")}
                       difficultyId={mapData.suggested_difficulty_id}
@@ -566,18 +586,22 @@ function MultiSubmissionMapRow({ mapData, multiVideo = false, index, updateMapDa
                     />
                     <RestrictionNotice restriction={RESTRICTIONS.suggest_difficulty} sx={{ mt: 1 }} />
                   </TableCell>
-                  <TableCell width={1}>
-                    <Tooltip title={t("remove_map")}>
-                      <IconButton
-                        variant="outlined"
-                        color="error"
-                        onClick={() => {
-                          setExpanded(false);
-                          deleteRow(index);
+                  <TableCell width={1} sx={{ pl: 1, borderBottom: "unset" }}>
+                    <Tooltip title={t_fs("personal_note")}>
+                      <FormControlLabel
+                        control={<Checkbox />}
+                        checked={mapData.is_personal}
+                        onChange={(e, v) => updateMapDataRow(index, { ...mapData, is_personal: v })}
+                        label={t_fs("is_personal")}
+                        slotProps={{
+                          typography: {
+                            sx: {
+                              whiteSpace: "nowrap",
+                            },
+                          },
                         }}
-                      >
-                        <FontAwesomeIcon icon={faXmark} />
-                      </IconButton>
+                        sx={{ mr: 0 }}
+                      />
                     </Tooltip>
                   </TableCell>
                 </TableRow>
@@ -658,6 +682,7 @@ const MemoMultiSubmissionMapRow = memo(MultiSubmissionMapRow, (prevProps, newPro
     prevProps.mapData.is_fc === newProps.mapData.is_fc &&
     prevProps.mapData.player_notes === newProps.mapData.player_notes &&
     prevProps.mapData.suggested_difficulty_id === newProps.mapData.suggested_difficulty_id &&
+    prevProps.mapData.is_personal === newProps.mapData.is_personal &&
     prevProps.mapData.raw_session_url === newProps.mapData.raw_session_url &&
     prevProps.mapData.proof_url === newProps.mapData.proof_url &&
     prevProps.mapData.date_achieved === newProps.mapData.date_achieved &&
