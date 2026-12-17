@@ -929,6 +929,7 @@
       "claim_a_player": "Claim a Player",
       "my_player_page": "My Player Page",
       "my_top_goldens": "My Top Goldens",
+      "my_yearly_recap": "My Yearly Recap",
       "logout": "Logout",
       "app_version": "goldberries v{{version}}"
     },
@@ -1755,7 +1756,8 @@
     "buttons": {
       "more": "More",
       "summer_stamp_rally": "Summer Stamp Rally 2026",
-      "untagged_challenges": "Untagged Challenges"
+      "untagged_challenges": "Untagged Challenges",
+      "yearly_recap": "Yearly Recap"
     },
     "details": {
       "country": "Country",
@@ -1882,6 +1884,118 @@
       "clear": "Clear",
       "moved": "Moved"
     }
+  },
+  "yearly_recap": {
+    "title": "{{player}}'s {{year}} Recap",
+    "select_player": {
+      "title": "Yearly Recap",
+      "description": "Pick a player to see their modded golden recap of the year.",
+      "login_hint": "<loginLink>Log in</loginLink> with a claimed player to jump straight to your own recap."
+    },
+    "header": {
+      "overline": "Yearly Recap",
+      "title": "<player>{{name}}</player>'s {{year}}",
+      "year": "Year",
+      "previous_year": "Previous year",
+      "next_year": "Next year",
+      "first_year": "First year on goldberries.net",
+      "in_progress": "{{year}} isn't over yet, so these numbers can still change."
+    },
+    "empty": "No verified clears in {{year}}.",
+    "tiles": {
+      "clears_one": "Clear",
+      "clears_other": "Clears",
+      "clears_more": "{{difference}} more than in {{year}}",
+      "clears_fewer": "{{difference}} fewer than in {{year}}",
+      "clears_same": "Same as in {{year}}",
+      "campaigns_one": "Campaign",
+      "campaigns_other": "Campaigns",
+      "maps_one": "{{formatted}} map",
+      "maps_other": "{{formatted}} maps",
+      "hardest": "Hardest Tier",
+      "new_best": "New personal best",
+      "first_clears_one": "First Clear",
+      "first_clears_other": "First Clears",
+      "first_clears_sub": "First player to clear a challenge",
+      "time": "Time Spent",
+      "time_sub_one": "On {{formatted}} clear with a recorded time",
+      "time_sub_other": "On {{formatted}} clears with a recorded time",
+      "active_days_one": "Day with a Clear",
+      "active_days_other": "Days with a Clear",
+      "streak_one": "Longest streak: {{count}} day",
+      "streak_other": "Longest streak: {{count}} days"
+    },
+    "duration": {
+      "hours_minutes": "{{hours}}h {{minutes}}m",
+      "minutes": "{{minutes}}m",
+      "seconds": "{{seconds}}s"
+    },
+    "tiers": {
+      "title": "Clears by Tier"
+    },
+    "hardest": {
+      "title": "Hardest Clears",
+      "new_best": "New personal best tier!"
+    },
+    "first_clears": {
+      "title": "First Clears",
+      "description_one": "The first player ever to clear {{formatted}} challenge.",
+      "description_other": "The first player ever to clear {{formatted}} challenges.",
+      "more_one": "...and {{formatted}} more",
+      "more_other": "...and {{formatted}} more"
+    },
+    "activity": {
+      "title": "Activity",
+      "subtitle": "Clears per month",
+      "busiest_month": "Busiest Month",
+      "busiest_day": "Busiest Day",
+      "clears_in_one": "{{when}} with {{formatted}} clear",
+      "clears_in_other": "{{when}} with {{formatted}} clears",
+      "longest_streak": "Longest Streak",
+      "streak_one": "{{count}} day in a row ({{start}} - {{end}})",
+      "streak_other": "{{count}} days in a row ({{start}} - {{end}})",
+      "only_clear": "Only Clear",
+      "first_clear": "First Clear of the Year",
+      "last_clear": "Last Clear of the Year",
+      "latest_clear": "Latest Clear"
+    },
+    "time": {
+      "title": "Time Spent",
+      "subtitle_one": "Based on the {{formatted}} of {{total}} clears that has a recorded time.",
+      "subtitle_other": "Based on the {{formatted}} of {{total}} clears that have a recorded time.",
+      "longest": "Longest Grind",
+      "total": "Total",
+      "average": "Average per Clear"
+    },
+    "campaigns": {
+      "title": "Campaigns with the Most Clears"
+    },
+    "objectives": {
+      "title": "Objectives",
+      "full_clears_one": "{{formatted}} of these clears was a full clear.",
+      "full_clears_other": "{{formatted}} of these clears were full clears."
+    },
+    "standing": {
+      "title": "Among All Players",
+      "rarest": "Rarest Clear",
+      "rarest_only": "The only player to have cleared this challenge.",
+      "rarest_count_one": "Cleared by {{formatted}} player in total.",
+      "rarest_count_other": "Cleared by {{formatted}} players in total.",
+      "rank": "Rank by Clears",
+      "rank_value": "#{{rank}} of {{players}} players",
+      "top_percent": "Top {{percent}}%",
+      "rank_explanation": "Among all players with at least one clear in {{year}}."
+    },
+    "years": {
+      "title": "Through the Years",
+      "lifetime": "Lifetime clears went from {{before}} to {{after}} in {{year}}."
+    },
+    "team": {
+      "label": "Team",
+      "verified_one": "Verified or rejected {{formatted}} submission in {{year}}.",
+      "verified_other": "Verified or rejected {{formatted}} submissions in {{year}}."
+    },
+    "footnote": "Counts verified submissions by the date they were achieved, in UTC. Obsolete submissions and rejected challenges are not counted. All tiers refer to the current placements of the challenges."
   },
   "submission": {
     "title": "{{challenge}} by '{{player}}'",

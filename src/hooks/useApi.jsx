@@ -25,6 +25,7 @@ import {
   fetchPlayer,
   fetchPlayerStats,
   fetchPlayerTagStats,
+  fetchPlayerYearlyRecap,
   fetchAllDifficulties,
   fetchCampaignView,
   deleteAccount,
@@ -278,6 +279,14 @@ export function useGetPlayerTagStats(id) {
     queryKey: ["player_tag_stats", id],
     queryFn: () => fetchPlayerTagStats(id),
     onError: errorToast,
+  });
+}
+export function useGetPlayerYearlyRecap(id, year = null) {
+  return useQuery({
+    queryKey: ["player_yearly_recap", id, year],
+    queryFn: () => fetchPlayerYearlyRecap(id, year),
+    onError: errorToast,
+    keepPreviousData: true,
   });
 }
 

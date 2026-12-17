@@ -332,6 +332,14 @@ export function fetchPlayerTagStats(id) {
   });
 }
 
+export function fetchPlayerYearlyRecap(id, year = null) {
+  const params = { id: id };
+  if (year) params.year = year;
+  return axios.get("/player/yearly-recap", {
+    params: params,
+  });
+}
+
 export function fetchSearch(search, searchIn) {
   return axios.get("/search", {
     params: {

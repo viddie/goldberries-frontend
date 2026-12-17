@@ -24,6 +24,7 @@ import {
   faBars,
   faBook,
   faBug,
+  faCalendarCheck,
   faChartBar,
   faCheckToSlot,
   faChevronDown,
@@ -152,6 +153,7 @@ import { PageAuthor } from "./pages/Author";
 import { PageTopGoldenList } from "./pages/TopGoldenList";
 import { PageMapViewer } from "./pages/MapViewer";
 import { PageOnline } from "./pages/Online";
+import { PageYearlyRecap } from "./pages/YearlyRecap";
 import { getFeaturedCampaignsNavEntries } from "./util/other_data";
 
 axios.defaults.withCredentials = true;
@@ -342,6 +344,7 @@ const router = createBrowserRouter([
       { path: "search/:q?", element: <PageSearch /> },
       { path: "suggestions/:id?", element: <PageSuggestions /> },
       { path: "monthly-recap/:month?", element: <PageMonthlyRecap /> },
+      { path: "yearly-recap/:playerId?/:year?", element: <PageYearlyRecap /> },
       { path: "stats/:tab?/:subtab?", element: <PageStats /> },
 
       { path: "rules", element: <PageRules /> },
@@ -606,6 +609,11 @@ export function Layout() {
             />
           ),
         },
+        {
+          name: t("player_menu.my_yearly_recap"),
+          path: "/yearly-recap",
+          icon: <FontAwesomeIcon icon={faCalendarCheck} />,
+        },
         { name: t("player_menu.name"), path: "/my-account", icon: <FontAwesomeIcon icon={faCog} /> },
         { divider: true },
         {
@@ -779,6 +787,7 @@ export function Layout() {
   } else {
     menus.user.items = menus.user.items.filter((item) => item.path !== "/my-player-page");
     menus.user.items = menus.user.items.filter((item) => item.path !== "/my-top-goldens");
+    menus.user.items = menus.user.items.filter((item) => item.path !== "/yearly-recap");
   }
 
   const leftMenu = [menus.lists, menus.discovery, menus.online, menus.campaigns, menus.other];

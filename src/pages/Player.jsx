@@ -312,6 +312,10 @@ function PlayerMoreMenu({ playerId }) {
           text: t("buttons.untagged_challenges"),
           href: `/my-untagged-challenges?player_id=${playerId}`,
         },
+        {
+          text: t("buttons.yearly_recap"),
+          href: `/yearly-recap/${playerId}`,
+        },
       ]}
     />
   );
