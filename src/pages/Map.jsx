@@ -36,6 +36,7 @@ import {
   LoadingSpinner,
   StyledLink,
   TooltipLineBreaks,
+  ObjectName,
 } from "../components/basic";
 import {
   ChallengeFcIcon,
@@ -408,14 +409,16 @@ function MapDetailsGrid({ map, mapDataExists, mapDataLoading, onMapDataClick, on
 
   leftItems.push(
     <CampaignDetailsRow key="campaign">
-      <StyledLink to={"/campaign/" + campaign.id}>{campaign.name}</StyledLink>
+      <StyledLink to={"/campaign/" + campaign.id}>
+        <ObjectName>{campaign.name}</ObjectName>
+      </StyledLink>
     </CampaignDetailsRow>,
   );
 
   leftItems.push(
     <MapDetailsRow key="map">
       <Stack direction="row" alignItems="center" gap={0.75}>
-        <span>{getMapName(map, campaign, false)}</span>
+        <ObjectName>{getMapName(map, campaign, false)}</ObjectName>
         {!map.is_progress && <MapNoProgressTooltip />}
       </Stack>
     </MapDetailsRow>,
@@ -636,7 +639,7 @@ function MapChallengeTabs({ selected, setSelected, map }) {
       >
         {map.challenges.map((challenge) => (
           <MenuItem key={challenge.id} value={challenge.id}>
-            {getChallengeNameShort(challenge, true)}
+            <ObjectName>{getChallengeNameShort(challenge, true)}</ObjectName>
           </MenuItem>
         ))}
       </Select>
@@ -651,7 +654,7 @@ function MapChallengeTabs({ selected, setSelected, map }) {
           variant={selected === challenge.id ? "contained" : "outlined"}
           sx={{ whiteSpace: "nowrap", textDecoration: challenge.is_rejected ? "line-through" : undefined }}
         >
-          {getChallengeNameShort(challenge, true, true, false)}
+          <ObjectName>{getChallengeNameShort(challenge, true, true, false)}</ObjectName>
         </Button>
       ))}
     </Stack>

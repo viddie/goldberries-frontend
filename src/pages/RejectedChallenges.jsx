@@ -17,6 +17,7 @@ import {
   ErrorDisplay,
   HeadTitle,
   LoadingSpinner,
+  ObjectName,
   StyledLink,
   TooltipLineBreaks,
 } from "../components/basic";
@@ -69,12 +70,12 @@ function RejectedMapsTable({}) {
                 <TableRow key={map.id}>
                   <TableCell>
                     <StyledLink to={"/campaign/" + map.campaign.id}>
-                      {getCampaignName(map.campaign, t_g)}
+                      <ObjectName>{getCampaignName(map.campaign, t_g)}</ObjectName>
                     </StyledLink>
                   </TableCell>
                   <TableCell>
                     <StyledLink to={"/map/" + map.id}>
-                      {getMapName(map, map.campaign, true, true, false)}
+                      <ObjectName>{getMapName(map, map.campaign, true, true, false)}</ObjectName>
                     </StyledLink>
                   </TableCell>
                   <TableCell>{map.rejection_reason}</TableCell>
@@ -155,7 +156,7 @@ function RejectedChallengesTableResults({ challenges }) {
                       <TableCell align={isFirst ? "left" : "center"} sx={{ borderBottom: cellBorder }}>
                         {isFirst ? (
                           <StyledLink to={"/campaign/" + getChallengeCampaign(challenge).id}>
-                            {getCampaignName(getChallengeCampaign(challenge), t_g)}
+                            <ObjectName>{getCampaignName(getChallengeCampaign(challenge), t_g)}</ObjectName>
                           </StyledLink>
                         ) : (
                           "|"
@@ -164,7 +165,9 @@ function RejectedChallengesTableResults({ challenges }) {
                       <TableCell sx={{ borderBottom: cellBorder }}>
                         {challenge.map ? (
                           <StyledLink to={"/map/" + challenge.map.id}>
-                            {getMapName(challenge.map, getChallengeCampaign(challenge), true, true, false)}
+                            <ObjectName>
+                              {getMapName(challenge.map, getChallengeCampaign(challenge), true, true, false)}
+                            </ObjectName>
                           </StyledLink>
                         ) : (
                           <Typography>
@@ -176,7 +179,7 @@ function RejectedChallengesTableResults({ challenges }) {
                       </TableCell>
                       <TableCell sx={{ borderBottom: cellBorder }}>
                         <StyledLink to={"/challenge/" + challenge.id}>
-                          {getChallengeNameShort(challenge, true, true, false)}
+                          <ObjectName>{getChallengeNameShort(challenge, true, true, false)}</ObjectName>
                         </StyledLink>
                       </TableCell>
                       <TableCell sx={{ borderBottom: cellBorder }}>{challenge.reject_note}</TableCell>

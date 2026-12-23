@@ -9,7 +9,7 @@ import {
   getMapName,
   isMapSameNameAsCampaign,
 } from "../../util/data_util";
-import { StyledLink } from "../basic";
+import { ObjectName, StyledLink } from "../basic";
 
 import { ChallengeFcIcon } from "./ChallengeFcIcon";
 import { ObjectiveIcon } from "./ObjectiveIcon";
@@ -43,12 +43,16 @@ export function ChallengeInline({
       {...props}
     >
       {!hideCampaign && (
-        <StyledLink to={"/campaign/" + campaign.id}>{getCampaignName(campaign, t_g, true)}</StyledLink>
+        <StyledLink to={"/campaign/" + campaign.id}>
+          <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
+        </StyledLink>
       )}
       {showMap && (
         <>
           {!hideCampaign && <InlineSeparator />}
-          <StyledLink to={"/map/" + map.id}>{getMapName(map, campaign, false)}</StyledLink>
+          <StyledLink to={"/map/" + map.id}>
+            <ObjectName>{getMapName(map, campaign, false)}</ObjectName>
+          </StyledLink>
         </>
       )}
       {showSeparator ? <InlineSeparator /> : hasPrefix && " "}
@@ -64,12 +68,12 @@ export function ChallengeInline({
       >
         {showChallenge && (
           <StyledLink to={"/challenge/" + challenge.id}>
-            {getChallengeNameShort(challenge, false, false)}
+            <ObjectName>{getChallengeNameShort(challenge, false, false)}</ObjectName>
           </StyledLink>
         )}
         {getChallengeSuffix(challenge) !== null && (
           <Typography variant="body2" color="textSecondary" component="span">
-            [{getChallengeSuffix(challenge)}]
+            [<ObjectName>{getChallengeSuffix(challenge)}</ObjectName>]
           </Typography>
         )}
         {showChallenge && (

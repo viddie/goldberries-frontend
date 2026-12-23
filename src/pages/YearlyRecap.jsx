@@ -26,6 +26,7 @@ import {
   ErrorDisplay,
   HeadTitle,
   LoadingSpinner,
+  ObjectName,
   ShareButton,
   StyledLink,
 } from "../components/basic";
@@ -729,7 +730,7 @@ function RecapCampaigns({ campaigns }) {
             <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 0.25 }}>
               <CampaignIcon campaign={campaign} height="1.2em" />
               <StyledLink to={`/campaign/${campaign.id}`} style={{ overflowWrap: "anywhere" }}>
-                {getCampaignName(campaign, t_g, true)}
+                <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
               </StyledLink>
             </Stack>
             <BarRow value={clears} max={max} color={ACCENT_COLOR} />

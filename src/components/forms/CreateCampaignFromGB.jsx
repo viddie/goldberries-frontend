@@ -40,7 +40,7 @@ import {
 import { fetchTempData, fetchTempMapData } from "../../util/api";
 import { DIFF_CONSTS } from "../../util/constants";
 import { CollectibleChip, ObjectiveSelect } from "../goldberries";
-import { LoadingSpinner } from "../basic";
+import { LoadingSpinner, ObjectName } from "../basic";
 import { StringListEditor } from "../StringListEditor";
 import { MapDataViewer } from "../map_data/MapDataViewer";
 import { extractCollectiblesForForm } from "../map_data/viewer/entity_definitions";
@@ -368,7 +368,7 @@ export function FormCreateCampaignFromGB({ onSuccess, setMaxWidth, defaultUrl })
             sx={{ mb: 2, flexShrink: 0 }}
           >
             <Typography variant="h6">
-              {t("step_4.edit")} - {map?.name}
+              {t("step_4.edit")} - <ObjectName>{map?.name}</ObjectName>
             </Typography>
             <Button variant="outlined" onClick={closeViewerEditor}>
               {t("step_4.done")}
@@ -735,7 +735,9 @@ function Step4Collectibles({
 
               return (
                 <TableRow key={map.binPath}>
-                  <TableCell>{map.name}</TableCell>
+                  <TableCell>
+                    <ObjectName>{map.name}</ObjectName>
+                  </TableCell>
                   <TableCell>
                     {hasError ? (
                       <Alert severity="error" sx={{ py: 0 }}>
@@ -796,7 +798,7 @@ function Step5Challenges({ mapList, challengeConfigs, setChallengeConfigs, onBac
         return (
           <Stack key={map.binPath} direction="row" spacing={2} alignItems="center">
             <Typography variant="body2" sx={{ minWidth: 150 }}>
-              {map.name}
+              <ObjectName>{map.name}</ObjectName>
             </Typography>
             <TextField
               label={t("step_5.generate_challenges")}

@@ -42,6 +42,7 @@ import {
   ErrorDisplay,
   HeadTitle,
   LoadingSpinner,
+  ObjectName,
   StyledLink,
   getErrorFromMultiple,
 } from "../components/basic";
@@ -370,16 +371,20 @@ function TimelineSubmission({ submission, challenge, isFirstClear }) {
       <PlayerChip player={submission.player} size="small" />
       <DifficultyChip difficulty={challenge.difficulty} sx={{ mt: "1px" }} />
       <Stack direction="row" alignItems="center" columnGap={1} flexWrap="wrap">
-        <StyledLink to={"/campaign/" + campaign.id}>{getCampaignName(campaign, t_g, true)}</StyledLink>
+        <StyledLink to={"/campaign/" + campaign.id}>
+          <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
+        </StyledLink>
         {!nameIsSame && map && (
           <>
             {"/"}
-            <StyledLink to={"/map/" + map.id}>{getMapName(map, campaign, false)}</StyledLink>
+            <StyledLink to={"/map/" + map.id}>
+              <ObjectName>{getMapName(map, campaign, false)}</ObjectName>
+            </StyledLink>
           </>
         )}
         {getChallengeSuffix(challenge) !== null && (
           <Typography variant="body2" color="textSecondary">
-            [{getChallengeSuffix(challenge)}]
+            <ObjectName>[{getChallengeSuffix(challenge)}]</ObjectName>
           </Typography>
         )}
         <StyledLink to={"/submission/" + submission.id} style={{ lineHeight: "1" }}>
@@ -408,16 +413,20 @@ function TimelineChangelogEntry({ change, challenge }) {
     <Stack direction="row" columnGap={1} sx={{ flexWrap: { xs: "wrap", md: "nowrap" } }}>
       <Chip label={t("moved")} size="small" />
       <Stack direction="row" alignItems="center" columnGap={1} flexWrap="wrap">
-        <StyledLink to={"/campaign/" + campaign.id}>{getCampaignName(campaign, t_g, true)}</StyledLink>
+        <StyledLink to={"/campaign/" + campaign.id}>
+          <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
+        </StyledLink>
         {!nameIsSame && map && (
           <>
             {"/"}
-            <StyledLink to={"/map/" + map.id}>{getMapName(map)}</StyledLink>
+            <StyledLink to={"/map/" + map.id}>
+              <ObjectName>{getMapName(map)}</ObjectName>
+            </StyledLink>
           </>
         )}
         {getChallengeSuffix(challenge) !== null && (
           <Typography variant="body2" color="textSecondary">
-            [{getChallengeSuffix(challenge)}]
+            <ObjectName>[{getChallengeSuffix(challenge)}]</ObjectName>
           </Typography>
         )}
         <StyledLink to={"/challenge/" + challenge.id} style={{ lineHeight: "1px" }}>

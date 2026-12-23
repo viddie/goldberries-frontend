@@ -21,7 +21,14 @@ import { faCheckCircle, faLemon } from "@fortawesome/free-solid-svg-icons";
 import { useLocalStorage } from "@uidotdev/usehooks";
 import { useTranslation } from "react-i18next";
 
-import { BasicBox, ErrorDisplay, HeadTitle, LoadingSpinner, StyledExternalLink } from "../components/basic";
+import {
+  BasicBox,
+  ErrorDisplay,
+  HeadTitle,
+  LoadingSpinner,
+  ObjectName,
+  StyledExternalLink,
+} from "../components/basic";
 import {
   getChallengeSuffix,
   getDifficultyName,
@@ -341,7 +348,9 @@ function CampaignEntry({ campaign, type }) {
                 to={"/campaign/" + campaign.id}
                 style={{ color: "inherit", textDecoration: "none", whiteSpace: "nowrap" }}
               >
-                <Typography variant="h6">{campaign.name}</Typography>
+                <Typography variant="h6">
+                  <ObjectName>{campaign.name}</ObjectName>
+                </Typography>
               </Link>
               {campaign.author_gb_name ? (
                 <Link
@@ -415,7 +424,11 @@ function MapSelectAlt({ campaign, type, selectedMap, onSelectMap }) {
       sx={{ borderBottom: 1, borderColor: "divider" }}
     >
       {campaign.maps.map((map, index) => (
-        <Tab key={map.id} label={getMapName(map, campaign, false)} sx={{ textTransform: "none" }} />
+        <Tab
+          key={map.id}
+          label={<ObjectName>{getMapName(map, campaign, false)}</ObjectName>}
+          sx={{ textTransform: "none" }}
+        />
       ))}
     </Tabs>
   );
@@ -441,7 +454,9 @@ function ChallengeEntry({ challenge, type }) {
         <Stack direction="column" alignItems="stretch" gap={1} width="100%">
           <DifficultyChip difficulty={challenge.difficulty} sx={{ width: "100%", textAlign: "center" }} />
           {getChallengeSuffix(challenge) !== null && (
-            <div style={{ textAlign: "center" }}>{getChallengeSuffix(challenge)}</div>
+            <div style={{ textAlign: "center" }}>
+              <ObjectName>{getChallengeSuffix(challenge)}</ObjectName>
+            </div>
           )}
         </Stack>
       </Grid>

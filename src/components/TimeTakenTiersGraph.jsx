@@ -23,7 +23,7 @@ import { useAppSettings } from "../hooks/AppSettingsProvider";
 import { CustomModal, ModalButtons } from "../hooks/useModal";
 import { getQueryData, useGetTopGoldenList } from "../hooks/useApi";
 
-import { ErrorDisplay, LoadingSpinner } from "./basic";
+import { ErrorDisplay, LoadingSpinner, ObjectName } from "./basic";
 
 export function TimeTakenTiersGraphModal({ modalHook, id, filter, useSuggested = false, options = {} }) {
   const { t } = useTranslation(undefined, { keyPrefix: "components.time_taken_graph" });
@@ -252,7 +252,12 @@ function TimeTakenTiersGraph({ id, filter, options, useSuggested }) {
                 tick={{ fill: theme.palette.text.primary }}
               />
               <ZAxis dataKey="name" type="category" range={[120, 121]} name="Challenge" />
-              <Tooltip cursor={{ strokeDasharray: "2 8" }} />
+              <Tooltip
+                cursor={{ strokeDasharray: "2 8" }}
+                formatter={(value, name) =>
+                  name === "Challenge" ? <ObjectName>{value}</ObjectName> : value
+                }
+              />
               {difficulties.map((difficulty) => {
                 const filteredData = dataScatter.filter((data) => data.difficulty.id === difficulty.id);
                 return (

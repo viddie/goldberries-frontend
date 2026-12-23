@@ -29,7 +29,7 @@ import {
 import { useDeleteSuggestion } from "../hooks/useApi";
 import { useAuth } from "../hooks/AuthProvider";
 import { useRestriction } from "../hooks/useRestriction";
-import { BasicContainerBox, HeadTitle, StyledLink } from "../components/basic";
+import { BasicContainerBox, HeadTitle, ObjectName, StyledLink } from "../components/basic";
 import {
   ChallengeFcIcon,
   DifficultyChip,
@@ -270,9 +270,11 @@ export function SuggestionName({ suggestion, expired }) {
                 onClick={(e) => e.stopPropagation()}
               >
                 <Typography variant="h6">
-                  {getMapNameClean(map, campaign, t_g, true)}
-                  {getChallengeSuffix(challenge) &&
-                    " [" + getChallengeSuffix(challenge) + "]"}
+                  <ObjectName>
+                    {getMapNameClean(map, campaign, t_g, true)}
+                    {getChallengeSuffix(challenge) &&
+                      " [" + getChallengeSuffix(challenge) + "]"}
+                  </ObjectName>
                 </Typography>
               </StyledLink>
             </Stack>
@@ -316,12 +318,14 @@ export function SuggestionName({ suggestion, expired }) {
             color: theme.palette.text.secondary,
           }}
         >
-          {sameMapName
-            ? t("same_map", { author: campaign.author_gb_name })
-            : t("different_map", {
-                campaign: campaign.name,
-                author: campaign.author_gb_name,
-              })}
+          <ObjectName>
+            {sameMapName
+              ? t("same_map", { author: campaign.author_gb_name })
+              : t("different_map", {
+                  campaign: campaign.name,
+                  author: campaign.author_gb_name,
+                })}
+          </ObjectName>
         </Stack>
       )}
     </Stack>

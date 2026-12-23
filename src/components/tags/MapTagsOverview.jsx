@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAppSettings } from "../../hooks/AppSettingsProvider";
 import { getQueryData, useGetMapTagCounts } from "../../hooks/useApi";
 import { getChallengeNameShort } from "../../util/data_util";
-import { ErrorDisplay, LoadingSpinner, StyledLink } from "../basic";
+import { ErrorDisplay, LoadingSpinner, ObjectName, StyledLink } from "../basic";
 import { DifficultyChip, ObjectiveIcon } from "../goldberries";
 
 import { ChallengeTagChips } from "./ChallengeTagChips";
@@ -27,7 +27,9 @@ export function MapTagsOverview({ map }) {
 
   return (
     <Stack direction="column" gap={1.5}>
-      <Typography variant="h6">{t("title", { map: map.name })}</Typography>
+      <Typography variant="h6">
+        <ObjectName>{t("title", { map: map.name })}</ObjectName>
+      </Typography>
       {map.challenges.map((challenge, index) => (
         <Fragment key={challenge.id}>
           {index > 0 && <Divider />}
@@ -38,7 +40,7 @@ export function MapTagsOverview({ map }) {
                 to={"/challenge/" + challenge.id}
                 style={{ textDecoration: challenge.is_rejected ? "line-through" : undefined }}
               >
-                {getChallengeNameShort(challenge, true, true, false)}
+                <ObjectName>{getChallengeNameShort(challenge, true, true, false)}</ObjectName>
               </StyledLink>
               <DifficultyChip difficulty={challenge.difficulty} />
             </Stack>

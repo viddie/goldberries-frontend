@@ -60,6 +60,7 @@ import {
   StyledLink,
   TooltipInfoButton,
   TooltipLineBreaks,
+  ObjectName,
 } from "../components/basic";
 import { CustomModal, useModal } from "../hooks/useModal";
 import { useAuth } from "../hooks/AuthProvider";
@@ -164,7 +165,7 @@ export function CampaignDisplay({ id, tab, setTab = () => {} }) {
             variant="h5"
             sx={{ flexGrow: 1, minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere" }}
           >
-            {campaign.name}
+            <ObjectName>{campaign.name}</ObjectName>
           </Typography>
           <CustomIconButton onClick={campaignDataModal.open}>
             <FontAwesomeIcon icon={faDatabase} />
@@ -268,7 +269,11 @@ function CampaignDetailsGrid({ campaign }) {
   const leftItems = [];
   const rightItems = [];
 
-  leftItems.push(<CampaignDetailsRow key="campaign">{campaign.name}</CampaignDetailsRow>);
+  leftItems.push(
+    <CampaignDetailsRow key="campaign">
+      <ObjectName>{campaign.name}</ObjectName>
+    </CampaignDetailsRow>,
+  );
 
   leftItems.push(
     <DetailsRow
@@ -731,7 +736,9 @@ function CampaignPlayerTableRowExpandedMapGroupRow({ map, mapData, campaign }) {
     <TableRow key={map.id} sx={forProgressStyle}>
       <TableCell sx={{ px: 2, borderLeft }}>
         <Stack direction="row" gap={0.75} alignItems="center">
-          <StyledLink to={"/map/" + map.id}>{getMapName(map, campaign)}</StyledLink>
+          <StyledLink to={"/map/" + map.id}>
+            <ObjectName>{getMapName(map, campaign)}</ObjectName>
+          </StyledLink>
           {!countsForProgress && <MapNoProgressTooltip />}
         </Stack>
       </TableCell>
@@ -890,7 +897,9 @@ function CampaignMapListMapEntry({ map, campaign, sx = {}, ...props }) {
         <Stack direction="column" gap={0.25}>
           <Stack direction="row" gap={0.75} alignItems="center">
             <StyledLink to={"/map/" + map.id}>
-              <Typography variant="h6">{getMapName(map, campaign)}</Typography>
+              <Typography variant="h6">
+                <ObjectName>{getMapName(map, campaign)}</ObjectName>
+              </Typography>
             </StyledLink>
             {map.note && <TooltipInfoButton title={map.note} sx={{ fontSize: "0.8em" }} />}
           </Stack>
@@ -900,11 +909,13 @@ function CampaignMapListMapEntry({ map, campaign, sx = {}, ...props }) {
                 <Stack direction="row" gap={0.75} alignItems="center">
                   <StyledLink to={"/challenge/" + challenge.id} key={challenge.id}>
                     <Stack direction="row" gap={1} alignItems="center">
-                      {getChallengeNameShort(
-                        challenge,
-                        true,
-                        isMdScreen ? true : useTextFcIcons ? true : false,
-                      )}
+                      <ObjectName>
+                        {getChallengeNameShort(
+                          challenge,
+                          true,
+                          isMdScreen ? true : useTextFcIcons ? true : false,
+                        )}
+                      </ObjectName>
                       <ObjectiveIcon objective={challenge.objective} challenge={challenge} />
                       <ChallengeFcIcon
                         challenge={challenge}
@@ -951,7 +962,9 @@ function CampaignChallengeEntry({ challenge, campaign, sx = {}, ...props }) {
       <Stack direction="column" gap={0.25}>
         <Stack direction="row" gap={1} alignItems="center">
           <StyledLink to={"/challenge/" + challenge.id}>
-            <Typography variant="h6">{getChallengeNameShort(challenge, true, true)}</Typography>
+            <Typography variant="h6">
+              <ObjectName>{getChallengeNameShort(challenge, true, true)}</ObjectName>
+            </Typography>
           </StyledLink>
           <ObjectiveIcon objective={challenge.objective} challenge={challenge} height="1.3em" />
           <ChallengeFcIcon challenge={challenge} height="1.3em" />

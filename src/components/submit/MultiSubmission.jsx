@@ -30,7 +30,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { durationToSeconds, getChallengeIsArbitrary, getMapLobbyInfo } from "../../util/data_util";
 import { DIFF_CONSTS } from "../../util/constants";
 import { useAuth } from "../../hooks/AuthProvider";
-import { ProofEmbed, StyledLink } from "../basic";
+import { ObjectName, ProofEmbed, StyledLink } from "../basic";
 import {
   CampaignSelect,
   ChallengeSelect,
@@ -475,7 +475,7 @@ function MultiSubmissionMapRow({ mapData, multiVideo = false, index, updateMapDa
             variant="body1"
             sx={{ whiteSpace: "nowrap", maxWidth: "270px", overflow: "hidden", textOverflow: "ellipsis" }}
           >
-            {mapData.map.name}
+            <ObjectName>{mapData.map.name}</ObjectName>
           </Typography>
         </TableCell>
         <TableCell>

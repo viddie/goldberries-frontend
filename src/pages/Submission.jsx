@@ -50,6 +50,7 @@ import {
   InfoBox,
   InfoBoxIconTextLine,
   TooltipLineBreaks,
+  ObjectName,
 } from "../components/basic";
 import { CustomMenu } from "../components/Menu";
 import { FormSubmissionWrapper } from "../components/forms/Submission";
@@ -261,7 +262,9 @@ function SubmissionDetailsGrid({ submission }) {
             <DetailCell label={t_a("forms.create_full_challenge.campaign.url")}>
               <StyledExternalLink href={newChallenge.url}>{newChallenge.url}</StyledExternalLink>
             </DetailCell>
-            <DetailCell label={t_g("map", { count: 1 })}>{newChallenge.name}</DetailCell>
+            <DetailCell label={t_g("map", { count: 1 })}>
+              <ObjectName>{newChallenge.name}</ObjectName>
+            </DetailCell>
             <DetailCell label={t_g("description")}>{newChallenge.description ?? "-"}</DetailCell>
           </>
         )}
@@ -442,14 +445,14 @@ function ChallengeDetailCells({ challenge, submission }) {
   return (
     <>
       <DetailCell label={t_g("campaign", { count: 1 })} icon={<FontAwesomeIcon icon={faBook} fixedWidth />}>
-        {campaign.name}
+        <ObjectName>{campaign.name}</ObjectName>
       </DetailCell>
       {map !== null && getMapName(map, campaign) !== campaign.name && (
         <DetailCell
           label={t_g("map", { count: 1 })}
           icon={<FontAwesomeIcon icon={faMapLocation} fixedWidth />}
         >
-          {getMapName(map, campaign)}
+          <ObjectName>{getMapName(map, campaign)}</ObjectName>
         </DetailCell>
       )}
       {map === null && (
@@ -462,7 +465,7 @@ function ChallengeDetailCells({ challenge, submission }) {
         icon={<FontAwesomeIcon icon={faFlagCheckered} fixedWidth />}
       >
         <Stack direction="row" alignItems="center" gap={0.75}>
-          <span>{getChallengeNameShort(challenge)}</span>
+          <ObjectName>{getChallengeNameShort(challenge)}</ObjectName>
           {submission.is_fc && challenge.has_fc && (
             <>
               <FontAwesomeIcon icon={faArrowRight} size="xs" style={{ opacity: 0.5 }} />
@@ -496,7 +499,7 @@ function ChallengeInfoBoxes({ challenge, map, campaign, hideMap = false, showObj
             icon={<FontAwesomeIcon icon={faBook} />}
             text={t_g("campaign", { count: 1 })}
           />
-          <InfoBoxIconTextLine text={campaign.name} isSecondary />
+          <InfoBoxIconTextLine text={<ObjectName>{campaign.name}</ObjectName>} isSecondary />
         </InfoBox>
       )}
       {map !== null ? (
@@ -504,7 +507,7 @@ function ChallengeInfoBoxes({ challenge, map, campaign, hideMap = false, showObj
           !hideMap && (
             <InfoBox>
               <InfoBoxIconTextLine text={t_g("map", { count: 1 })} />
-              <InfoBoxIconTextLine text={getMapName(map, campaign)} isSecondary />
+              <InfoBoxIconTextLine text={<ObjectName>{getMapName(map, campaign)}</ObjectName>} isSecondary />
             </InfoBox>
           )
         )
@@ -519,7 +522,10 @@ function ChallengeInfoBoxes({ challenge, map, campaign, hideMap = false, showObj
           icon={<FontAwesomeIcon icon={faFlagCheckered} />}
           text={t_g("challenge", { count: 1 })}
         />
-        <InfoBoxIconTextLine text={getChallengeNameShort(challenge) + objectiveSuffix} isSecondary />
+        <InfoBoxIconTextLine
+          text={<ObjectName>{getChallengeNameShort(challenge) + objectiveSuffix}</ObjectName>}
+          isSecondary
+        />
       </InfoBox>
       <InfoBox>
         <InfoBoxIconTextLine text={t_g("difficulty", { count: 1 })} />

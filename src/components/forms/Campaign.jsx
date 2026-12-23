@@ -45,7 +45,7 @@ import {
   useSearch,
 } from "../../hooks/useApi";
 import { FormOptions } from "../../util/constants";
-import { ErrorDisplay, LoadingSpinner, StyledLink } from "../basic";
+import { ErrorDisplay, LoadingSpinner, ObjectName, StyledLink } from "../basic";
 
 export function FormCampaignWrapper({
   id,
@@ -487,7 +487,7 @@ function FormCampaignEditMaps({ campaign, onSave, ...props }) {
   return (
     <form {...props}>
       <Typography variant="h6" gutterBottom>
-        {getCampaignName(campaign, t_g)} {">"} {t_g("map", { count: 30 })}
+        <ObjectName>{getCampaignName(campaign, t_g)}</ObjectName> {">"} {t_g("map", { count: 30 })}
       </Typography>
 
       {campaign.maps.map((map, i) => {

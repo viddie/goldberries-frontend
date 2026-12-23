@@ -164,3 +164,7 @@
 .video-link:hover .play-button {
   opacity: 1;
 }
+
+.object-name {
+  white-space-collapse: preserve;
+}

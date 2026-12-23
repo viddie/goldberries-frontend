@@ -36,7 +36,7 @@ import {
 } from "../../hooks/useApi";
 import { useAuth } from "../../hooks/AuthProvider";
 import { useRestriction } from "../../hooks/useRestriction";
-import { ErrorDisplay, LoadingSpinner, TooltipLineBreaks } from "../basic";
+import { ErrorDisplay, LoadingSpinner, ObjectName, TooltipLineBreaks } from "../basic";
 import { PlayerChip, RestrictionNotice } from "../goldberries";
 import { RESTRICTIONS } from "../../pages/Account";
 import {
@@ -575,7 +575,7 @@ export function ViewSuggestionModal({ id }) {
                   <>
                     <Grid item xs={12}>
                       <Typography variant="body1">
-                        {getChallengeNameShort(challenge, true)}
+                        <ObjectName>{getChallengeNameShort(challenge, true)}</ObjectName>
                       </Typography>
                       <ChallengeSubmissionTable
                         challenge={challenge}
@@ -631,9 +631,13 @@ function VotesDetailsDisplay({
               />
               {isHighlighted && (
                 <Tooltip
-                  title={t("related_challenge", {
-                    challenge: getChallengeNameShort(relatedChallenge, true),
-                  })}
+                  title={
+                    <ObjectName>
+                      {t("related_challenge", {
+                        challenge: getChallengeNameShort(relatedChallenge, true),
+                      })}
+                    </ObjectName>
+                  }
                   arrow
                   placement="top"
                 >

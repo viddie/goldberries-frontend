@@ -16,7 +16,7 @@ import { DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
 
 import { CampaignIcon } from "../goldberries";
-import { ErrorDisplay, getErrorFromMultiple, LoadingSpinner, StyledLink } from "../basic";
+import { ErrorDisplay, getErrorFromMultiple, LoadingSpinner, ObjectName, StyledLink } from "../basic";
 import { getQueryData, useGetStatsMostGoldened } from "../../hooks/useApi";
 import { getCampaignName, getMapName } from "../../util/data_util";
 
@@ -94,7 +94,9 @@ function TabMostGoldenedCampaigns({ date }) {
                 <TableCell>
                   <StyledLink to={`/campaign/${campaignEntry.campaign.id}`}>
                     <Stack direction="row" gap={1} alignItems="center">
-                      <Typography variant="body1">{getCampaignName(campaignEntry.campaign, t_g)}</Typography>
+                      <Typography variant="body1">
+                        <ObjectName>{getCampaignName(campaignEntry.campaign, t_g)}</ObjectName>
+                      </Typography>
                       <CampaignIcon campaign={campaignEntry.campaign} height="1.3em" />
                     </Stack>
                   </StyledLink>
@@ -162,7 +164,7 @@ function TabMostGoldenedMaps({ date }) {
                   <StyledLink to={`/map/${mapEntry.map.id}`}>
                     <Stack direction="row" gap={1} alignItems="center">
                       <Typography variant="body1">
-                        {getMapName(mapEntry.map, mapEntry.map.campaign)}
+                        <ObjectName>{getMapName(mapEntry.map, mapEntry.map.campaign)}</ObjectName>
                       </Typography>
                     </Stack>
                   </StyledLink>
@@ -171,7 +173,7 @@ function TabMostGoldenedMaps({ date }) {
                   <StyledLink to={`/map/${mapEntry.map.id}`}>
                     <Stack direction="row" gap={1} alignItems="center">
                       <Typography variant="body1">
-                        {getCampaignName(mapEntry.map.campaign, t_g, true)}
+                        <ObjectName>{getCampaignName(mapEntry.map.campaign, t_g, true)}</ObjectName>
                       </Typography>
                       <CampaignIcon campaign={mapEntry.map.campaign} height="1.3em" />
                     </Stack>

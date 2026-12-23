@@ -1,7 +1,7 @@
 import { Box, Grid, Stack, Typography } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
-import { StyledLink } from "../basic";
+import { ObjectName, StyledLink } from "../basic";
 import { getCampaignName, getMapName, isMapSameNameAsCampaign, mapIsSide } from "../../util/data_util";
 
 import { MapImageFull } from "./MapImageFull";
@@ -60,7 +60,9 @@ export function CampaignGallerySingleImage({ campaign, map, isSearch = false, ..
       <Stack direction="column" gap={0}>
         {isSearch && (
           <Typography variant="body1" align="center" noWrap>
-            <StyledLink to={"/map/" + map.id}>{mapName}</StyledLink>
+            <StyledLink to={"/map/" + map.id}>
+              <ObjectName>{mapName}</ObjectName>
+            </StyledLink>
           </Typography>
         )}
         <Box sx={{ border: "3px solid " + borderColor, borderRadius: "4px" }}>
@@ -68,12 +70,14 @@ export function CampaignGallerySingleImage({ campaign, map, isSearch = false, ..
         </Box>
         {!isSearch && (
           <Typography variant="caption" align="center" noWrap>
-            {mapName}
+            <ObjectName>{mapName}</ObjectName>
           </Typography>
         )}
         {isSearch && showCampaign && (
           <Typography variant="caption" align="center">
-            <StyledLink to={"/campaign/" + campaign.id}>{getCampaignName(campaign, t_g)}</StyledLink>
+            <StyledLink to={"/campaign/" + campaign.id}>
+              <ObjectName>{getCampaignName(campaign, t_g)}</ObjectName>
+            </StyledLink>
           </Typography>
         )}
       </Stack>

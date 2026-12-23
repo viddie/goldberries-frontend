@@ -2,6 +2,7 @@ import { Autocomplete, Stack, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import { getChallengeName } from "../../util/data_util";
+import { ObjectName } from "../basic";
 import { getQueryData, useGetAllChallengesInMap } from "../../hooks/useApi";
 
 export function ChallengeSelect({ map, selected, setSelected, disabled, hideLabel = false }) {
@@ -31,7 +32,7 @@ export function ChallengeSelect({ map, selected, setSelected, disabled, hideLabe
       renderOption={(props, challenge) => {
         return (
           <Stack direction="row" gap={1} {...props}>
-            {getChallengeName(challenge)}
+            <ObjectName>{getChallengeName(challenge)}</ObjectName>
           </Stack>
         );
       }}

@@ -77,6 +77,7 @@ import {
   HeadTitle,
   LanguageFlag,
   LoadingSpinner,
+  ObjectName,
   StyledExternalLink,
   StyledLink,
   TooltipLineBreaks,
@@ -1113,7 +1114,9 @@ function TimelineCampaignMultiSubmissions({ campaign, submissions }) {
   return (
     <Stack direction="row" columnGap={1} alignItems="center" sx={{ flexWrap: { xs: "wrap", md: "nowrap" } }}>
       <Stack direction="row" alignItems="center" columnGap={1} flexWrap="wrap">
-        <StyledLink to={"/campaign/" + campaign.id}>{getCampaignName(campaign, t_g, true)}</StyledLink>
+        <StyledLink to={"/campaign/" + campaign.id}>
+          <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
+        </StyledLink>
         <Typography variant="body2" color="textSecondary">
           {count}x submissions
         </Typography>

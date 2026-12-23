@@ -62,6 +62,7 @@ import {
   StyledLink,
   TooltipInfoButton,
   TooltipLineBreaks,
+  ObjectName,
 } from "../components/basic";
 import { CustomMenu } from "../components/Menu";
 import {
@@ -405,7 +406,9 @@ function ChallengeDetailsGrid({ map, challenge }) {
 
   leftItems.push(
     <CampaignDetailsRow key="campaign">
-      <StyledLink to={"/campaign/" + campaign.id}>{campaign.name}</StyledLink>
+      <StyledLink to={"/campaign/" + campaign.id}>
+        <ObjectName>{campaign.name}</ObjectName>
+      </StyledLink>
     </CampaignDetailsRow>,
   );
 
@@ -413,7 +416,9 @@ function ChallengeDetailsGrid({ map, challenge }) {
     leftItems.push(
       <MapDetailsRow key="map">
         <Stack direction="row" alignItems="center" gap={0.75}>
-          <StyledLink to={"/map/" + map.id}>{getMapName(map, campaign)}</StyledLink>
+          <StyledLink to={"/map/" + map.id}>
+            <ObjectName>{getMapName(map, campaign)}</ObjectName>
+          </StyledLink>
           {!map.is_progress && <MapNoProgressTooltip />}
         </Stack>
       </MapDetailsRow>,
@@ -432,7 +437,7 @@ function ChallengeDetailsGrid({ map, challenge }) {
         <ChallengeFcIcon challenge={challenge} />
         {getChallengeSuffix(challenge, true) !== null && (
           <Typography variant="body2" color="text.secondary">
-            [{getChallengeSuffix(challenge, true)}]
+            [<ObjectName>{getChallengeSuffix(challenge, true)}</ObjectName>]
           </Typography>
         )}
       </Stack>
@@ -740,7 +745,7 @@ export function ChallengeDetailsList({ map, challenge = null, ...props }) {
             icon={<FontAwesomeIcon icon={faBook} />}
             text={t_g("campaign", { count: 1 })}
           />
-          <InfoBoxIconTextLine text={campaign.name} isSecondary />
+          <InfoBoxIconTextLine text={<ObjectName>{campaign.name}</ObjectName>} isSecondary />
         </InfoBox>
         {map !== null ? (
           <>
@@ -750,7 +755,7 @@ export function ChallengeDetailsList({ map, challenge = null, ...props }) {
                 <InfoBoxIconTextLine
                   text={
                     <Stack direction="row" alignItems="center" gap={0.75}>
-                      <span>{getMapName(map, campaign)}</span>
+                      <ObjectName>{getMapName(map, campaign)}</ObjectName>
                       {!map.is_progress && <MapNoProgressTooltip />}
                     </Stack>
                   }
@@ -783,7 +788,10 @@ export function ChallengeDetailsList({ map, challenge = null, ...props }) {
               isSecondary
             />
             {getChallengeSuffix(challenge, true) !== null && (
-              <InfoBoxIconTextLine text={"[" + getChallengeSuffix(challenge, true) + "]"} isSecondary />
+              <InfoBoxIconTextLine
+                text={<ObjectName>{"[" + getChallengeSuffix(challenge, true) + "]"}</ObjectName>}
+                isSecondary
+              />
             )}
           </InfoBox>
         )}

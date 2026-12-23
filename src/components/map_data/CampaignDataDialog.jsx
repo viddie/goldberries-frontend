@@ -31,7 +31,7 @@ import {
   usePostMapDataBin,
   useProcessCampaign,
 } from "../../hooks/useApi";
-import { LoadingSpinner, StyledLink } from "../basic";
+import { LoadingSpinner, ObjectName, StyledLink } from "../basic";
 import { CustomModal, ModalButtons, useModal } from "../../hooks/useModal";
 import { getMapName } from "../../util/data_util";
 
@@ -284,7 +284,7 @@ function CampaignStructureTable({ entries, mapsByBin, campaignId, campaign, edit
       </CustomModal>
       <CustomModal modalHook={deleteBinModal} actions={[ModalButtons.cancel, ModalButtons.delete]}>
         <Typography variant="body1">
-          {t_cd("delete_bin_confirm_text", { name: deleteBinModal.data })}
+          <ObjectName>{t_cd("delete_bin_confirm_text", { name: deleteBinModal.data })}</ObjectName>
         </Typography>
       </CustomModal>
     </>
@@ -312,11 +312,13 @@ function CampaignStructureRow({ entry, mapsByBin, campaign, onClick, editMode, o
         <Stack direction="row" alignItems="center" gap={0.5}>
           {isMatched ? (
             <StyledLink to={"/map/" + dbMap.id} onClick={(e) => e.stopPropagation()}>
-              {displayName}
+              <ObjectName>{displayName}</ObjectName>
             </StyledLink>
           ) : (
             <>
-              <Typography variant="body2">{displayName}</Typography>
+              <Typography variant="body2">
+                <ObjectName>{displayName}</ObjectName>
+              </Typography>
               <Tooltip title={t("unmatched_tooltip")} arrow>
                 <span style={{ display: "inline-flex", cursor: "help" }}>
                   <FontAwesomeIcon icon={faQuestionCircle} size="xs" style={{ opacity: 0.6 }} />
@@ -556,7 +558,9 @@ function MappingEditor({ campaignId, campaign, campaignData, mapsByBin, mapsById
                 <TableRow key={path}>
                   <TableCell sx={{ py: 0.5, fontSize: "0.8rem", color: "text.secondary" }}>{path}</TableCell>
                   <TableCell sx={{ py: 0.5 }}>→</TableCell>
-                  <TableCell sx={{ py: 0.5, fontSize: "0.8rem" }}>{mapName}</TableCell>
+                  <TableCell sx={{ py: 0.5, fontSize: "0.8rem" }}>
+                    <ObjectName>{mapName}</ObjectName>
+                  </TableCell>
                   <TableCell sx={{ py: 0.5 }} width={1}>
                     <IconButton
                       size="small"
@@ -622,6 +626,15 @@ function MappingAddRow({ unmappedPaths, availableMaps, campaign, onAdd, disabled
         getOptionLabel={(map) => {
           const oldPrefix = map.is_archived ? "[Old] " : "";
           return oldPrefix + map.name;
+        }}
+        renderOption={(props, map) => {
+          const { key, ...optionProps } = props;
+          const oldPrefix = map.is_archived ? "[Old] " : "";
+          return (
+            <li key={key} {...optionProps}>
+              <ObjectName>{oldPrefix + map.name}</ObjectName>
+            </li>
+          );
         }}
         value={selectedMap}
         onChange={(_, v) => setSelectedMap(v)}

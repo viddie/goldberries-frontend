@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 import { getCampaignName, getChallengeNameShort, getMapName } from "../../util/data_util";
 import { fetchCampaign, fetchMap } from "../../util/api";
 import { getQueryData, usePostChallengesMassEdit } from "../../hooks/useApi";
-import { ErrorDisplay, LoadingSpinner, StyledLink } from "../basic";
+import { ErrorDisplay, LoadingSpinner, ObjectName, StyledLink } from "../basic";
 import { DifficultyChip } from "../goldberries";
 
 export function FormEditChallengesWrapper({ mapId = null, campaignId = null, onSave, ...props }) {
@@ -32,9 +32,13 @@ export function FormEditChallengesWrapper({ mapId = null, campaignId = null, onS
 
   const data = getQueryData(query);
   const title = isMap ? (
-    <StyledLink to={"/map/" + data.id}>{getMapName(data, data.campaign)}</StyledLink>
+    <StyledLink to={"/map/" + data.id}>
+      <ObjectName>{getMapName(data, data.campaign)}</ObjectName>
+    </StyledLink>
   ) : (
-    <StyledLink to={"/campaign/" + data.id}>{getCampaignName(data, t_g)}</StyledLink>
+    <StyledLink to={"/campaign/" + data.id}>
+      <ObjectName>{getCampaignName(data, t_g)}</ObjectName>
+    </StyledLink>
   );
 
   return <FormEditChallenges title={title} challenges={data.challenges ?? []} onSave={onSave} {...props} />;
@@ -89,7 +93,9 @@ function FormEditChallenges({ title, challenges, onSave, ...props }) {
         >
           <Stack direction="row" gap={1} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
             <StyledLink to={"/challenge/" + challenge.id}>
-              <Typography variant="body1">{getChallengeNameShort(challenge, false, true, true)}</Typography>
+              <Typography variant="body1">
+                <ObjectName>{getChallengeNameShort(challenge, false, true, true)}</ObjectName>
+              </Typography>
             </StyledLink>
             <DifficultyChip difficulty={challenge.difficulty} />
           </Stack>

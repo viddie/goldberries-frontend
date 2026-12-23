@@ -30,7 +30,7 @@ import {
   VerifierNotesIcon,
   ObsoleteIcon,
 } from "../goldberries";
-import { ErrorDisplay, StyledLink } from "../basic";
+import { ErrorDisplay, ObjectName, StyledLink } from "../basic";
 import { getChallengeCampaign, getChallengeSuffix, getMapName } from "../../util/data_util";
 import { getQueryData, useGetRecentSubmissions } from "../../hooks/useApi";
 
@@ -271,7 +271,7 @@ function RecentSubmissionsTableRow({ submission, hasPlayer }) {
                       to={"/campaign/" + campaign.id}
                       style={{ wordBreak: isAnnoyingCampaignName ? "break-all" : "unset" }}
                     >
-                      {campaign.name}
+                      <ObjectName>{campaign.name}</ObjectName>
                     </StyledLink>
                     {map && <Typography>-</Typography>}
                   </>
@@ -281,12 +281,12 @@ function RecentSubmissionsTableRow({ submission, hasPlayer }) {
                     to={"/map/" + map.id}
                     style={{ wordBreak: isAnnoyingMapName ? "break-all" : "unset" }}
                   >
-                    {mapName}
+                    <ObjectName>{mapName}</ObjectName>
                   </StyledLink>
                 )}
                 {getChallengeSuffix(challenge) !== null && (
                   <Typography variant="body2" color={theme.palette.text.secondary}>
-                    [{getChallengeSuffix(challenge)}]
+                    <ObjectName>[{getChallengeSuffix(challenge)}]</ObjectName>
                   </Typography>
                 )}
                 <ObjectiveIcon objective={challenge.objective} challenge={challenge} height="1.3em" />
@@ -294,7 +294,9 @@ function RecentSubmissionsTableRow({ submission, hasPlayer }) {
             ) : (
               <Typography variant="body2" color={theme.palette.text.secondary}>
                 <Tooltip title={new_challenge.description ?? t("new_challenge_note")}>
-                  {t("new_challenge")} {new_challenge.name}
+                  <ObjectName>
+                    {t("new_challenge")} {new_challenge.name}
+                  </ObjectName>
                 </Tooltip>
               </Typography>
             )}

@@ -20,7 +20,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes } from "@fortawesome/free-solid-svg-icons";
 
-import { BasicContainerBox, HeadTitle, LoadingSpinner } from "../components/basic";
+import { BasicContainerBox, HeadTitle, LoadingSpinner, ObjectName } from "../components/basic";
 import { MapDataDialog } from "../components/map_data/MapDataDialog";
 import { MapDataViewer } from "../components/map_data/MapDataViewer";
 import { useAuth } from "../hooks/AuthProvider";
@@ -360,7 +360,9 @@ function BinFileTable({ bins, onRowClick }) {
           {bins.map((entry, index) => (
             <TableRow key={index} hover onClick={() => onRowClick(entry)} sx={{ cursor: "pointer" }}>
               <TableCell>
-                <Typography variant="body2">{entry.name || entry.dialog_name || t("unknown_map")}</Typography>
+                <Typography variant="body2">
+                  <ObjectName>{entry.name || entry.dialog_name || t("unknown_map")}</ObjectName>
+                </Typography>
               </TableCell>
               <TableCell align="right">
                 <Typography variant="body2" sx={{ fontSize: "0.75rem", color: "text.secondary" }}>

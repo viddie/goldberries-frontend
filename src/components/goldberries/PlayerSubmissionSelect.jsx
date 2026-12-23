@@ -2,6 +2,7 @@ import { Autocomplete, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import { getChallengeNameClean } from "../../util/data_util";
+import { ObjectName } from "../basic";
 import { getQueryData, useGetPlayerSubmissions } from "../../hooks/useApi";
 
 export function PlayerSubmissionSelect({ playerId, submission, setSubmission, ...props }) {
@@ -26,6 +27,14 @@ export function PlayerSubmissionSelect({ playerId, submission, setSubmission, ..
         setSubmission(newValue);
       }}
       renderInput={(params) => <TextField {...params} label={t("general.submission", { count: 1 })} />}
+      renderOption={(liProps, submission) => {
+        const { key, ...optionProps } = liProps;
+        return (
+          <li key={key} {...optionProps}>
+            <ObjectName>{getOptionLabel(submission)}</ObjectName>
+          </li>
+        );
+      }}
       {...props}
     />
   );

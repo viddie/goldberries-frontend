@@ -23,7 +23,14 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
-import { BasicContainerBox, ErrorDisplay, HeadTitle, LoadingSpinner, StyledLink } from "../components/basic";
+import {
+  BasicContainerBox,
+  ErrorDisplay,
+  HeadTitle,
+  LoadingSpinner,
+  ObjectName,
+  StyledLink,
+} from "../components/basic";
 import { ChallengeInline, DifficultyChip, PlayerSelect } from "../components/goldberries";
 import { ChallengeTagsSection, useTagLookup } from "../components/tags";
 import { useAuth } from "../hooks/AuthProvider";
@@ -262,7 +269,7 @@ function UntaggedChallengesList({ challenges }) {
         return (
           <Stack key={challenge.id} gap={0.75}>
             <StyledLink to={"/campaign/" + campaign.id} style={{ fontWeight: "bold", alignSelf: "flex-start" }}>
-              {getCampaignName(campaign, t_g)}
+              <ObjectName>{getCampaignName(campaign, t_g)}</ObjectName>
             </StyledLink>
             <Stack direction="row" gap={0.75} alignItems="center" flexWrap="wrap">
               <DifficultyChip difficulty={challenge.difficulty} size="small" />
@@ -297,7 +304,7 @@ function UntaggedChallengesTable({ challenges }) {
               <TableRow key={challenge.id}>
                 <TableCell sx={{ verticalAlign: "top" }}>
                   <StyledLink to={"/campaign/" + campaign.id}>
-                    {getCampaignName(campaign, t_g)}
+                    <ObjectName>{getCampaignName(campaign, t_g)}</ObjectName>
                   </StyledLink>
                 </TableCell>
                 <TableCell sx={{ verticalAlign: "top", minWidth: 220 }}>

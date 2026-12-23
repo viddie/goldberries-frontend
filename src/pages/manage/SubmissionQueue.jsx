@@ -50,6 +50,7 @@ import {
   ErrorDisplay,
   HeadTitle,
   LoadingSpinner,
+  ObjectName,
   TooltipLineBreaks,
 } from "../../components/basic";
 import { useAuth } from "../../hooks/AuthProvider";
@@ -547,19 +548,23 @@ function SubmissionQueueTableRow({
         >
           <Stack direction="row">
             <Stack direction="row" sx={{ flex: 1 }} gap={0.5} alignItems="center">
-              <Typography variant="body1">{textTop}</Typography>
+              <Typography variant="body1">
+                <ObjectName>{textTop}</ObjectName>
+              </Typography>
             </Stack>
             <SubmissionStatusIcons submission={submission} sx={{ mr: 1 }} />
             <Typography variant="body1">{submission.id}</Typography>
           </Stack>
           <Stack direction="row" alignItems="center">
             <Stack direction="row" gap={1} alignItems="center" sx={{ flex: 1 }}>
-              <Typography variant="body2">{textBottom}</Typography>
+              <Typography variant="body2">
+                <ObjectName>{textBottom}</ObjectName>
+              </Typography>
               <SubmissionFcIcon submission={submission} />
               {challenge?.label && (
-                <TooltipLineBreaks title={challenge.label}>
+                <TooltipLineBreaks title={<ObjectName>{challenge.label}</ObjectName>}>
                   <Typography variant="body2" color="text.secondary" noWrap>
-                    [{challenge.label}]
+                    <ObjectName>[{challenge.label}]</ObjectName>
                   </Typography>
                 </TooltipLineBreaks>
               )}

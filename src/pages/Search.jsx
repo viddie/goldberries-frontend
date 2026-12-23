@@ -38,6 +38,7 @@ import {
   LoadingSpinner,
   StyledLink,
   StyledExternalLink,
+  ObjectName,
 } from "../components/basic";
 
 const SEARCH_HISTORY_MAX_ENTRIES = 50;
@@ -307,7 +308,9 @@ export function SearchResultsCampaigns({
           <Stack direction="column" sx={{ mt: 1 }}>
             <Stack direction="row" gap={2} alignItems="center">
               <Link to={"/campaign/" + campaign.id} style={{ color: "var(--toastify-color-info)" }}>
-                <Typography variant="h6">{getCampaignName(campaign, t_g)}</Typography>
+                <Typography variant="h6">
+                  <ObjectName>{getCampaignName(campaign, t_g)}</ObjectName>
+                </Typography>
               </Link>
             </Stack>
             <Grid container rowSpacing={0} columnSpacing={1.5} sx={{ my: 1 }}>
@@ -347,7 +350,7 @@ export function SearchResultsCampaigns({
                                   textShadow: textShadow,
                                 }}
                               >
-                                {getMapName(map, campaign, false)}
+                                <ObjectName>{getMapName(map, campaign, false)}</ObjectName>
                               </Link>
                             </Typography>
                           );
@@ -419,13 +422,15 @@ export function SearchResultsMaps({
           return (
             <Stack direction="column" gap={1}>
               <Link to={"/map/" + map.id} style={{ color: "var(--toastify-color-info)" }}>
-                <Typography variant="h6">{getMapNameClean(map, map.campaign, t_g, !isSameName)}</Typography>
+                <Typography variant="h6">
+                  <ObjectName>{getMapNameClean(map, map.campaign, t_g, !isSameName)}</ObjectName>
+                </Typography>
               </Link>
               {!isSameName && (
                 <Typography variant="body2" sx={{ pl: 2 }}>
                   <Link to={"/campaign/" + map.campaign.id} style={{ color: "var(--toastify-color-info)" }}>
                     <FontAwesomeIcon icon={faBook} style={{ marginRight: "5px" }} />
-                    {getCampaignName(map.campaign, t_g)}
+                    <ObjectName>{getCampaignName(map.campaign, t_g)}</ObjectName>
                   </Link>
                 </Typography>
               )}

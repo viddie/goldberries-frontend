@@ -37,6 +37,7 @@ import {
   LanguageFlag,
   LoadingSpinner,
   parseYouTubeUrl,
+  ObjectName,
   TooltipLineBreaks,
 } from "../components/basic";
 import {
@@ -730,7 +731,7 @@ function ChallengeInfoBox({
                 color="text.secondary"
                 sx={{ ...textEllipsisStyles, flexShrink: 70, minWidth: 0 }}
               >
-                [{challengeSuffix}]
+                <ObjectName>[{challengeSuffix}]</ObjectName>
               </Typography>
             )}
             <ChallengeFcIcon challenge={challenge} style={fcIconStyle} allowTextIcons showClear={false} />
@@ -785,7 +786,7 @@ function ChallengeInfoBox({
                 style={{ fontSize: ".85rem" }}
               />
               <Typography variant="caption" color="text.secondary" sx={textEllipsisStyles}>
-                {challengeLabel}
+                <ObjectName>{challengeLabel}</ObjectName>
               </Typography>
               <ChallengeFcIcon
                 challenge={challenge}
@@ -880,7 +881,7 @@ function NameLabel({ name, isPlayer, isCompact, onClick = null }) {
       }}
       onClick={isPlayer ? onClick : null}
     >
-      {name}
+      <ObjectName>{name}</ObjectName>
     </Typography>
   );
 }

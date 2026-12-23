@@ -47,6 +47,7 @@ import {
   LoadingSpinner,
   HeadTitle,
   StyledLink,
+  ObjectName,
 } from "../../components/basic";
 import { CustomModal, ModalButtons, useModal } from "../../hooks/useModal";
 import { FormChallengeWrapper } from "../../components/forms/Challenge";
@@ -260,7 +261,9 @@ function ManageChallengesTable({ page, perPage, search, setPage, setPerPage, mod
                   <TableCell align="left" width="35%">
                     <Stack direction="row" gap={1} alignItems="center" justifyContent="flex-start">
                       <StyledLink to={"/campaign/" + campaign.id}>
-                        <Typography variant="body2">{getCampaignName(campaign, t_g)}</Typography>
+                        <Typography variant="body2">
+                          <ObjectName>{getCampaignName(campaign, t_g)}</ObjectName>
+                        </Typography>
                       </StyledLink>
                       <CustomizedMenu
                         button={
@@ -306,7 +309,9 @@ function ManageChallengesTable({ page, perPage, search, setPage, setPerPage, mod
                     {map && (
                       <Stack direction="row" gap={1} alignItems="center" justifyContent="flex-start">
                         <StyledLink to={"/map/" + map.id}>
-                          <Typography variant="body2">{getMapName(map, campaign)}</Typography>
+                          <Typography variant="body2">
+                            <ObjectName>{getMapName(map, campaign)}</ObjectName>
+                          </Typography>
                         </StyledLink>
                         <CustomizedMenu
                           button={
@@ -351,7 +356,9 @@ function ManageChallengesTable({ page, perPage, search, setPage, setPerPage, mod
                     {challenge && (
                       <Stack direction="row" gap={1} alignItems="center" justifyContent="flex-start">
                         <StyledLink to={"/challenge/" + challenge.id}>
-                          <Typography variant="body2">{getChallengeName(challenge)}</Typography>
+                          <Typography variant="body2">
+                            <ObjectName>{getChallengeName(challenge)}</ObjectName>
+                          </Typography>
                         </StyledLink>
                         <CustomizedMenu
                           button={
@@ -500,10 +507,12 @@ function ManageModalContainer({ modalRefs }) {
         actions={[ModalButtons.cancel, ModalButtons.delete]}
       >
         <Typography variant="body1">
-          <Trans
-            i18nKey="manage.challenges.modals.delete_campaign.description"
-            values={{ name: deleteCampaignModal.data?.name ?? "" }}
-          />
+          <ObjectName>
+            <Trans
+              i18nKey="manage.challenges.modals.delete_campaign.description"
+              values={{ name: deleteCampaignModal.data?.name ?? "" }}
+            />
+          </ObjectName>
         </Typography>
       </CustomModal>
 
@@ -542,10 +551,12 @@ function ManageModalContainer({ modalRefs }) {
         actions={[ModalButtons.cancel, ModalButtons.delete]}
       >
         <Typography variant="body1">
-          <Trans
-            i18nKey="manage.challenges.modals.delete_map.description"
-            values={{ name: deleteMapModal.data?.name ?? "" }}
-          />
+          <ObjectName>
+            <Trans
+              i18nKey="manage.challenges.modals.delete_map.description"
+              values={{ name: deleteMapModal.data?.name ?? "" }}
+            />
+          </ObjectName>
         </Typography>
       </CustomModal>
       <CustomModal maxWidth="md" modalHook={mapMassEditChallengesModal} options={{ hideFooter: true }}>
@@ -572,18 +583,20 @@ function ManageModalContainer({ modalRefs }) {
         actions={[ModalButtons.cancel, ModalButtons.delete]}
       >
         <Typography variant="body1">
-          <Trans
-            i18nKey={
-              deleteChallengeModal.data?.map
-                ? "manage.challenges.modals.delete_challenge.description"
-                : "manage.challenges.modals.delete_challenge.description_fgr"
-            }
-            values={{
-              name: deleteChallengeModal.data ? getChallengeName(deleteChallengeModal.data) : "",
-              map: deleteChallengeModal.data?.map?.name,
-              campaign: deleteChallengeModal.data?.campaign?.name,
-            }}
-          />
+          <ObjectName>
+            <Trans
+              i18nKey={
+                deleteChallengeModal.data?.map
+                  ? "manage.challenges.modals.delete_challenge.description"
+                  : "manage.challenges.modals.delete_challenge.description_fgr"
+              }
+              values={{
+                name: deleteChallengeModal.data ? getChallengeName(deleteChallengeModal.data) : "",
+                map: deleteChallengeModal.data?.map?.name,
+                campaign: deleteChallengeModal.data?.campaign?.name,
+              }}
+            />
+          </ObjectName>
         </Typography>
       </CustomModal>
 
@@ -813,10 +826,12 @@ export function MarkPersonalChallengeForm({ challenge, onSuccess }) {
   return (
     <>
       <Typography variant="body1">
-        <Trans
-          i18nKey="manage.challenges.modals.mark_personal.description"
-          values={{ name: getMapName(challenge.map) + " - " + getChallengeNameShort(challenge) }}
-        />
+        <ObjectName>
+          <Trans
+            i18nKey="manage.challenges.modals.mark_personal.description"
+            values={{ name: getMapName(challenge.map) + " - " + getChallengeNameShort(challenge) }}
+          />
+        </ObjectName>
       </Typography>
       <Typography variant="body1">
         <Trans

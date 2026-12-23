@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { getCampaignName } from "../../util/data_util";
 import { getQueryData, useGetAllCampaigns } from "../../hooks/useApi";
+import { ObjectName } from "../basic";
 
 export function CampaignSelect({
   selected,
@@ -39,6 +40,14 @@ export function CampaignSelect({
       value={selected}
       onChange={(event, newValue) => {
         setSelected(newValue);
+      }}
+      renderOption={(props, campaign) => {
+        const { key, ...optionProps } = props;
+        return (
+          <li key={key} {...optionProps}>
+            <ObjectName>{getOptionLabel(campaign)}</ObjectName>
+          </li>
+        );
       }}
       renderInput={(params) => <TextField {...params} label={t("general.campaign", { count: 1 })} />}
     />

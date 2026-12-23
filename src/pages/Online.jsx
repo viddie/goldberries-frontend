@@ -51,6 +51,7 @@ import {
   NoticeBox,
   StyledExternalLink,
   StyledLink,
+  ObjectName,
 } from "../components/basic";
 import {
   ChallengeFcIcon,
@@ -735,7 +736,7 @@ function MapCell({ status, mode }) {
       <Stack direction="column">
         <Typography variant="body1">{t("unknown_map")}</Typography>
         <Typography variant="caption" color="text.secondary" sx={{ wordBreak: "break-all" }}>
-          {status.map_name}
+          <ObjectName>{status.map_name}</ObjectName>
         </Typography>
       </Stack>
     );
@@ -748,12 +749,14 @@ function MapCell({ status, mode }) {
     <Stack direction="column" alignItems="flex-start" sx={getBannerChipSx(status, mode)}>
       {showMap && (
         <StyledLink to={"/map/" + map.id} onClick={stopPropagation}>
-          <Typography variant="body1">{getMapName(map, campaign)}</Typography>
+          <Typography variant="body1">
+            <ObjectName>{getMapName(map, campaign)}</ObjectName>
+          </Typography>
         </StyledLink>
       )}
       <StyledLink to={"/campaign/" + campaign.id} onClick={stopPropagation}>
         <Typography variant={showMap ? "body2" : "body1"} sx={{ fontSize: showMap ? "0.75rem" : "0.88rem" }}>
-          {getCampaignName(campaign, t_g, true)}
+          <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
         </Typography>
       </StyledLink>
     </Stack>
@@ -782,7 +785,7 @@ function ChallengeCell({ status, mode, wishlist = [], alignRight = false }) {
           style={{ verticalAlign: "middle", marginRight: "6px" }}
         />
         <StyledLink to={"/challenge/" + challenge.id} onClick={stopPropagation}>
-          {getChallengeNameShort(challenge, true, false)}
+          <ObjectName>{getChallengeNameShort(challenge, true, false)}</ObjectName>
         </StyledLink>{" "}
         <Box
           component="span"

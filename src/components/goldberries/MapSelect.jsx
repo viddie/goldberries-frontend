@@ -2,6 +2,7 @@ import { Autocomplete, TextField } from "@mui/material";
 import { useTranslation } from "react-i18next";
 
 import { getQueryData, useGetAllMapsInCampaign } from "../../hooks/useApi";
+import { ObjectName } from "../basic";
 
 export function MapSelect({ campaign, selected, setSelected, disabled, ...props }) {
   const { t } = useTranslation();
@@ -24,6 +25,14 @@ export function MapSelect({ campaign, selected, setSelected, disabled, ...props 
       value={selected}
       onChange={(event, newValue) => {
         setSelected(newValue);
+      }}
+      renderOption={(liProps, map) => {
+        const { key, ...optionProps } = liProps;
+        return (
+          <li key={key} {...optionProps}>
+            <ObjectName>{getOptionLabel(map)}</ObjectName>
+          </li>
+        );
       }}
       {...props}
       renderInput={(params) => <TextField {...params} label={t("general.map", { count: 1 })} />}

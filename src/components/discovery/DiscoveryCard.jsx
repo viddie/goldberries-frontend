@@ -10,7 +10,7 @@ import { ChallengeDisplay } from "../../pages/Challenge";
 import { API_BASE_URL } from "../../util/constants";
 import { getCampaignName, getChallengeCampaign, getGamebananaEmbedUrl } from "../../util/data_util";
 import { PlaceholderImage } from "../PlaceholderImage";
-import { SegmentedChip, StyledLink } from "../basic";
+import { ObjectName, SegmentedChip, StyledLink } from "../basic";
 import { ChallengeInline, DifficultyChip } from "../goldberries";
 import { ChallengeTagsSection } from "../tags";
 
@@ -165,7 +165,7 @@ function DiscoveryCardBanner({ challenge, campaign, bannerSrc, alt, onOpenChalle
                 textShadow: "0 0 4px rgba(0,0,0,0.9)",
               }}
             >
-              {getCampaignName(campaign, t_g, true)}
+              <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
             </StyledLink>
           </Stack>
         )}
