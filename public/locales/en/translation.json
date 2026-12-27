@@ -1477,6 +1477,7 @@
         "mid": "Mid",
         "low": "Low",
         "t4+": "Tier 4+ (no subtiers)",
+        "download_png": "Download {{name}} chip as PNG",
         "presets": {
           "label": "Presets:",
           "default": "Default",

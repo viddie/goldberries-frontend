@@ -5,6 +5,7 @@ import {
   Divider,
   FormControlLabel,
   Grid,
+  IconButton,
   MenuItem,
   Select,
   Slider,
@@ -15,18 +16,24 @@ import {
   Tooltip,
   Typography,
   createFilterOptions,
+  useTheme,
 } from "@mui/material";
 import { Controller, useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCheck, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faDownload, faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
 import { useLocalStorage } from "@uidotdev/usehooks";
 import { MuiColorInput } from "mui-color-input";
 import { useTranslation } from "react-i18next";
 
 import { COLOR_PRESETS, useAppSettings } from "../hooks/AppSettingsProvider";
-import { IS_DEBUG, getDifficultiesSorted, getNewDifficultyColors } from "../util/constants";
+import {
+  IS_DEBUG,
+  getDifficultiesSorted,
+  getDifficultyChipName,
+  getNewDifficultyColors,
+} from "../util/constants";
 import i18n, { LANGUAGES } from "../i18n/config";
 import {
   BasicContainerBox,
@@ -40,6 +47,7 @@ import { useGetDevAccountOverride } from "../hooks/useApi";
 import { AccountSelect } from "../components/goldberries";
 
 const DEV_ACCOUNT_FILTER = createFilterOptions({ limit: 100 });
+const CHIP_IMAGE = { height: 24, paddingX: 8, fontSize: 13, scale: 8 };
 
 export function PageAppSettings({ isModal = false }) {
   const { t } = useTranslation(undefined, { keyPrefix: "app_settings" });
@@ -577,7 +585,10 @@ function AppSettingsDifficultyColorsForm() {
           <Grid container rowSpacing={1} columnSpacing={2} key={diff.id} sx={{ mt: 0 }}>
             <Grid item xs={12} md={2} display="flex" alignItems="center" justifyContent="space-around">
               <Stack direction="column" alignItems="center" justifyContent="center" gap={0}>
-                <Typography variant="body1">{name}</Typography>
+                <Stack direction="row" alignItems="center" gap={0.5}>
+                  <Typography variant="body1">{name}</Typography>
+                  <DownloadDifficultyChipButton id={diff.id} />
+                </Stack>
                 {settings.general.showOldTierNames && false && (
                   <Typography
                     variant="body2"
@@ -630,6 +641,33 @@ function AppSettingsDifficultyColorsForm() {
         </Button>
       </Stack>
     </form>
+  );
+}
+
+function DownloadDifficultyChipButton({ id }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "app_settings.tabs.difficulty_colors" });
+  const { settings } = useAppSettings();
+  const theme = useTheme();
+
+  const name = getDifficultyChipName(settings, id);
+  const label = t("download_png", { name });
+
+  const download = () => {
+    const colors = getNewDifficultyColors(settings, id);
+    downloadChipImage(name, colors.color, colors.contrast_color, theme.typography.fontFamily);
+  };
+
+  return (
+    <Tooltip title={label} placement="top" arrow>
+      <IconButton
+        size="small"
+        aria-label={label}
+        onClick={download}
+        sx={{ p: 0.5, fontSize: "0.8em", color: "text.secondary" }}
+      >
+        <FontAwesomeIcon icon={faDownload} />
+      </IconButton>
+    </Tooltip>
   );
 }
 
@@ -796,4 +834,35 @@ function Footnote({}) {
       </Typography>
     </>
   );
+}
+
+function downloadChipImage(name, color, textColor, fontFamily) {
+  const { height, paddingX, fontSize, scale } = CHIP_IMAGE;
+  const font = `${fontSize}px ${fontFamily}`;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+
+  ctx.font = font;
+  const width = Math.ceil(ctx.measureText(name).width + paddingX * 2);
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+
+  ctx.scale(scale, scale);
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(height / 2, height / 2, height / 2, Math.PI / 2, Math.PI * 1.5);
+  ctx.arc(width - height / 2, height / 2, height / 2, Math.PI * 1.5, Math.PI / 2);
+  ctx.fill();
+
+  ctx.font = font;
+  ctx.fillStyle = textColor;
+  ctx.textAlign = "center";
+  const metrics = ctx.measureText(name);
+  const baseline = (height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+  ctx.fillText(name, width / 2, baseline);
+
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = `${name.toLowerCase().replace(/\s+/g, "-")}.png`;
+  link.click();
 }
