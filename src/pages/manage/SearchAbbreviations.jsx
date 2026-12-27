@@ -71,7 +71,7 @@ function ManageSearchAbbreviations() {
     toast.success(t("feedback.deleted")),
   );
   const editModal = useModal();
-  const deleteModal = useModal(null, (cancelled, entry) => {
+  const deleteModal = useModal(null, (cancelled, { type, entry }) => {
     if (!cancelled) deleteAbbreviations({ type, id: entry.id });
   });
 
@@ -116,7 +116,7 @@ function ManageSearchAbbreviations() {
         <Button
           variant="contained"
           startIcon={<FontAwesomeIcon icon={faPlus} size="sm" />}
-          onClick={() => editModal.open(null)}
+          onClick={() => editModal.open({ type, entry: null })}
           sx={{ whiteSpace: "nowrap" }}
         >
           {t("buttons.add")}
@@ -145,8 +145,8 @@ function ManageSearchAbbreviations() {
                 key={entry.id}
                 entry={entry}
                 type={type}
-                onEdit={() => editModal.open(entry)}
-                onDelete={() => deleteModal.open(entry)}
+                onEdit={() => editModal.open({ type, entry })}
+                onDelete={() => deleteModal.open({ type, entry })}
               />
             ))}
           </TableBody>
@@ -168,12 +168,14 @@ function ManageSearchAbbreviations() {
       />
 
       <CustomModal modalHook={editModal} options={{ hideFooter: true }}>
-        <FormSearchAbbreviations
-          type={type}
-          entry={editModal.data}
-          entries={data[type]}
-          onSave={() => editModal.close()}
-        />
+        {editModal.data && (
+          <FormSearchAbbreviations
+            type={editModal.data.type}
+            entry={editModal.data.entry}
+            entries={data[editModal.data.type]}
+            onSave={() => editModal.close()}
+          />
+        )}
       </CustomModal>
       <CustomModal
         modalHook={deleteModal}
@@ -181,15 +183,7 @@ function ManageSearchAbbreviations() {
         actions={[ModalButtons.cancel, ModalButtons.delete]}
       >
         {deleteModal.data && (
-          <>
-            <Typography variant="body1">
-              <Trans
-                i18nKey="manage.search_abbreviations.modals.delete.description"
-                values={{ name: getEntryName(deleteModal.data, type, t_g) ?? `#${deleteModal.data.id}` }}
-              />
-            </Typography>
-            <MapCampaignName map={deleteModal.data.map} />
-          </>
+          <DeleteDescription type={deleteModal.data.type} entry={deleteModal.data.entry} />
         )}
       </CustomModal>
     </Stack>
@@ -241,6 +235,22 @@ function AbbreviationsRow({ entry, type, onEdit, onDelete }) {
         </ButtonGroup>
       </TableCell>
     </TableRow>
+  );
+}
+
+function DeleteDescription({ type, entry }) {
+  const { t: t_g } = useTranslation(undefined, { keyPrefix: "general" });
+
+  return (
+    <>
+      <Typography variant="body1">
+        <Trans
+          i18nKey="manage.search_abbreviations.modals.delete.description"
+          values={{ name: getEntryName(entry, type, t_g) ?? `#${entry.id}` }}
+        />
+      </Typography>
+      <MapCampaignName map={entry.map} />
+    </>
   );
 }
 
