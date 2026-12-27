@@ -5,6 +5,7 @@ import {
   Button,
   ButtonGroup,
   Chip,
+  FormHelperText,
   Stack,
   Tab,
   Table,
@@ -305,24 +306,22 @@ function FormSearchAbbreviations({ type, entry, entries, onSave }) {
           {t("form.existing_note_" + type)}
         </Typography>
       )}
-      <Autocomplete
-        multiple
-        freeSolo
-        autoSelect
-        options={[]}
-        value={abbreviations}
-        onChange={(_, values) => setAbbreviations(normalizeAbbreviations(values))}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label={t("abbreviations")}
-            helperText={
-              isTooLong ? t("form.too_long", { count: MAX_ABBREVIATION_LENGTH }) : t("form.abbreviations_note")
-            }
-            error={isTooLong}
-          />
-        )}
-      />
+      <div>
+        <Autocomplete
+          multiple
+          freeSolo
+          autoSelect
+          options={[]}
+          value={abbreviations}
+          onChange={(_, values) => setAbbreviations(normalizeAbbreviations(values))}
+          renderInput={(params) => (
+            <TextField {...params} label={t("abbreviations")} error={isTooLong} />
+          )}
+        />
+        <FormHelperText error={isTooLong} sx={{ mx: 1.75 }}>
+          {isTooLong ? t("form.too_long", { count: MAX_ABBREVIATION_LENGTH }) : t("form.abbreviations_note")}
+        </FormHelperText>
+      </div>
       <Button
         variant="contained"
         fullWidth

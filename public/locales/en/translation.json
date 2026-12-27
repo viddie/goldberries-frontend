@@ -1207,7 +1207,7 @@
       "form": {
         "title_new": "Add Abbreviations",
         "title_edit": "Edit Abbreviations",
-        "abbreviations_note": "Press Enter after each abbreviation, or separate them with commas. Upper and lower case doesn't matter.",
+        "abbreviations_note": "<Enter> to add an abbreviation. Add multiple by comma-separating them.",
         "existing_note_campaign": "This campaign already has abbreviations. They have been added to the list below.",
         "existing_note_map": "This map already has abbreviations. They have been added to the list below.",
         "required": "Add at least one abbreviation",
