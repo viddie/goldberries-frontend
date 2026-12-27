@@ -1,6 +1,16 @@
-import { faMinus, faPen, faPlus, faTags } from "@fortawesome/free-solid-svg-icons";
+import { faChevronDown, faMinus, faPen, faPlus, faTags } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { Box, Button, ButtonBase, Divider, Stack, Tooltip, Typography } from "@mui/material";
+import {
+  Box,
+  Button,
+  ButtonBase,
+  Divider,
+  Menu,
+  MenuItem,
+  Stack,
+  Tooltip,
+  Typography,
+} from "@mui/material";
 import { useTheme } from "@emotion/react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,16 +23,18 @@ import { RESTRICTIONS } from "../../pages/Account";
 import {
   getQueryData,
   useGetChallengeTagCounts,
+  useGetMapTagAssignments,
   useGetTagAssignment,
   usePostTagAssignment,
 } from "../../hooks/useApi";
 import { CustomModal, useModal } from "../../hooks/useModal";
 import { ErrorDisplay, LoadingSpinner, SegmentedChip, safeAlpha, safeLighten } from "../basic";
-import { ChallengeInline, RestrictionNotice } from "../goldberries";
+import { ChallengeFcIcon, ChallengeInline, ObjectiveIcon, RestrictionNotice } from "../goldberries";
+import { getChallengeNameShort } from "../../util/data_util";
 
 import { ChallengeTagChips } from "./ChallengeTagChips";
 import { TagsEditor } from "./TagsEditor";
-import { allowsNegativeVotes } from "./tag_util";
+import { allowsNegativeVotes, useTagLookup } from "./tag_util";
 
 //#region ChallengeTagsSection
 // Tag chips of a challenge plus a button for the current player to add/edit their own tags
@@ -138,6 +150,7 @@ function ChallengeTagsEditor({ challenge, player, onClose }) {
     onClose();
   });
   const { isRestricted } = useRestriction(RESTRICTIONS.add_tags);
+  const { lookup } = useTagLookup();
 
   const assignment = getQueryData(query);
   useEffect(() => {
@@ -166,16 +179,42 @@ function ChallengeTagsEditor({ challenge, player, onClose }) {
     }
   };
 
-  const getNegativeSegment = (entry) => {
-    const { tag, category, tag_value_id: valueId } = entry;
-    if (!allowsNegativeVotes(tag) || category.is_archived) return null;
-    if (!tag.is_player_assignable && !auth.hasHelperPriv) return null;
-    const isNegative = negativeValue.includes(valueId);
-    // Only values someone else voted for can be voted against
+  const canAssign = ({ tag, category }) =>
+    !category.is_archived && (tag.is_player_assignable || auth.hasHelperPriv);
+  // Only values someone else voted for can be voted against
+  const hasOtherVotes = (valueId) => {
     const serverEntry = serverCounts?.find((c) => c.tag_value_id === valueId);
     const ownPositive = assignment?.tag_value_ids.includes(valueId) ? 1 : 0;
-    const otherPositive = serverEntry ? serverEntry.count + (serverEntry.negative ?? 0) - ownPositive : 0;
-    if (!isNegative && otherPositive <= 0) return null;
+    return !!serverEntry && serverEntry.count + (serverEntry.negative ?? 0) - ownPositive > 0;
+  };
+
+  const copyTagsFrom = (source) => {
+    const isAssignable = (id) => !!lookup.valuesById[id] && canAssign(lookup.valuesById[id]);
+    const newValue = [
+      ...value.filter((id) => !isAssignable(id)),
+      ...source.tag_value_ids.filter((id) => isAssignable(id)),
+    ];
+    const copiedNegative = source.negative_tag_value_ids.filter(
+      (id) => isAssignable(id) && allowsNegativeVotes(lookup.valuesById[id].tag) && hasOtherVotes(id),
+    );
+    const newNegativeValue = [...new Set([...negativeValue, ...copiedNegative])].filter(
+      (id) => !newValue.includes(id),
+    );
+    const isUnchanged = hasSameIds(value, newValue) && hasSameIds(negativeValue, newNegativeValue);
+    setValue(newValue);
+    setNegativeValue(newNegativeValue);
+    toast.info(
+      t(isUnchanged ? "feedback.already_same" : "feedback.copied", {
+        challenge: getChallengeNameShort(source.challenge, true),
+      }),
+    );
+  };
+
+  const getNegativeSegment = (entry) => {
+    const { tag, tag_value_id: valueId } = entry;
+    if (!allowsNegativeVotes(tag) || !canAssign(entry)) return null;
+    const isNegative = negativeValue.includes(valueId);
+    if (!isNegative && !hasOtherVotes(valueId)) return null;
     return {
       key: "negative",
       color: "transparent",
@@ -201,7 +240,17 @@ function ChallengeTagsEditor({ challenge, player, onClose }) {
 
   return (
     <Stack direction="column" gap={2}>
-      <ChallengeInline challenge={challenge} showChallenge />
+      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} flexWrap="wrap">
+        <ChallengeInline challenge={challenge} showChallenge />
+        {!isRestricted && (
+          <CopyTagsButton
+            challenge={challenge}
+            player={player}
+            disabled={!isReady || !serverCounts || !lookup || isSaving}
+            onCopy={copyTagsFrom}
+          />
+        )}
+      </Stack>
       <Divider />
       <RestrictionNotice restriction={RESTRICTIONS.add_tags} />
       <Box>
@@ -254,6 +303,61 @@ function ChallengeTagsEditor({ challenge, player, onClose }) {
 }
 //#endregion
 
+//#region CopyTagsButton
+// Only shown if the player has tagged other challenges on the same map
+function CopyTagsButton({ challenge, player, disabled, onCopy }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "tags.editor_modal" });
+  const [anchorEl, setAnchorEl] = useState(null);
+  const query = useGetMapTagAssignments(challenge.map_id, player.id);
+
+  const sources = (getQueryData(query) ?? []).filter((source) => source.challenge_id !== challenge.id);
+  if (sources.length === 0) return null;
+
+  const onSelect = (source) => {
+    setAnchorEl(null);
+    onCopy(source);
+  };
+
+  return (
+    <>
+      <Button
+        variant="outlined"
+        size="small"
+        endIcon={<FontAwesomeIcon icon={faChevronDown} size="xs" />}
+        disabled={disabled}
+        aria-haspopup="menu"
+        aria-expanded={anchorEl !== null}
+        sx={{ ml: "auto" }}
+        onClick={(event) => setAnchorEl(event.currentTarget)}
+      >
+        {t("copy_tags")}
+      </Button>
+      <Menu
+        disableScrollLock
+        anchorEl={anchorEl}
+        open={anchorEl !== null}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        slotProps={{ paper: { sx: { maxHeight: 400 } } }}
+      >
+        {sources.map((source) => (
+          <MenuItem
+            key={source.challenge_id}
+            onClick={() => onSelect(source)}
+            sx={{ gap: 0.75, whiteSpace: "normal" }}
+          >
+            <ObjectiveIcon objective={source.challenge.objective} challenge={source.challenge} height="1.1em" />
+            <span>{getChallengeNameShort(source.challenge, true, false)}</span>
+            <ChallengeFcIcon showClear allowTextIcons challenge={source.challenge} height="1.1em" />
+          </MenuItem>
+        ))}
+      </Menu>
+    </>
+  );
+}
+//#endregion
+
 //#region NegativeVoteButton
 function NegativeVoteButton({ isNegative, disabled, onClick }) {
   const { t } = useTranslation(undefined, { keyPrefix: "tags.editor_modal" });
@@ -285,6 +389,10 @@ function NegativeVoteButton({ isNegative, disabled, onClick }) {
 //#endregion
 
 //#region Utility Functions
+function hasSameIds(a, b) {
+  return a.length === b.length && a.every((id) => b.includes(id));
+}
+
 // Applies the player's unsaved changes to the challenge's tag counts, so the chips show the result of saving
 function getPreviewCounts(serverCounts, assignment, value, negativeValue) {
   const savedPositive = new Set(assignment?.tag_value_ids ?? []);

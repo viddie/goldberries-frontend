@@ -133,6 +133,7 @@ import {
   postTagCategory,
   deleteTagCategory,
   fetchTagAssignment,
+  fetchMapTagAssignments,
   postTagAssignment,
   deleteTagAssignment,
   fetchChallengeTagCounts,
@@ -1613,6 +1614,16 @@ export function useGetTagAssignment(challengeId, playerId) {
     queryFn: () => fetchTagAssignment(challengeId, playerId),
     onError: errorToast,
     enabled: !!challengeId && !!playerId,
+    staleTime: 0,
+  });
+}
+// The player's assignments on all challenges of a map they have tagged
+export function useGetMapTagAssignments(mapId, playerId) {
+  return useQuery({
+    queryKey: ["tag_assignment", "map", mapId, playerId],
+    queryFn: () => fetchMapTagAssignments(mapId, playerId),
+    onError: errorToast,
+    enabled: !!mapId && !!playerId,
     staleTime: 0,
   });
 }

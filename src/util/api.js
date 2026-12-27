@@ -984,6 +984,9 @@ export function deleteTagCategory(id) {
 export function fetchTagAssignment(challengeId, playerId) {
   return axios.get("/tag/assignment", { params: { challenge_id: challengeId, player_id: playerId } });
 }
+export function fetchMapTagAssignments(mapId, playerId) {
+  return axios.get("/tag/assignment", { params: { map_id: mapId, player_id: playerId } });
+}
 export function postTagAssignment(data) {
   return axios.post("/tag/assignment", data);
 }

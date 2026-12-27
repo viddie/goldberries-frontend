@@ -2968,8 +2968,11 @@
       "remove_negative": "Remove your vote against this tag",
       "current_tags": "All Tags",
       "no_tags": "No one has tagged this challenge yet.",
+      "copy_tags": "Copy tags from",
       "feedback": {
-        "saved": "Tags saved"
+        "saved": "Tags saved",
+        "copied": "Copied tags from {{challenge}}. Don't forget to save!",
+        "already_same": "The tags are already the same as on {{challenge}}."
       }
     },
     "map_overview": {
