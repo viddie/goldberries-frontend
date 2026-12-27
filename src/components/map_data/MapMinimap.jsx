@@ -99,7 +99,8 @@ function MinimapCanvas({
   const canvasRef = useRef(null);
   const pointersRef = useRef(new Map());
   const isDraggingRef = useRef(false);
-  // The center that is currently drawn and the rooms it belongs to, null if nothing is drawn
+  // The center that is currently drawn, the rooms it belongs to and if the view follows the current room. Null if nothing
+  // is drawn
   const displayedRef = useRef(null);
   // The current movement to another room, null if the view isn't moving
   const movementRef = useRef(null);
@@ -186,7 +187,7 @@ function MinimapCanvas({
       hasTiles: (room) => !(antiSpoilerMode && room.isHidden),
     };
     const draw = (center) => {
-      displayedRef.current = { rooms, center };
+      displayedRef.current = { rooms, center, isFollowing: view.center === null };
       drawMinimap(canvasRef.current, size, { ...content, center });
     };
 
@@ -207,6 +208,8 @@ function MinimapCanvas({
         target,
         startTime: performance.now(),
         duration: getMoveDuration(distance),
+        // Going back to the current room is a response to a click, so it starts at full speed
+        ease: displayedRef.current.isFollowing ? easeInOut : easeOut,
       };
     }
     const movement = movementRef.current;
@@ -218,7 +221,7 @@ function MinimapCanvas({
         draw(target);
         return;
       }
-      const eased = easeInOut(progress);
+      const eased = movement.ease(progress);
       draw({
         x: movement.start.x + (target.x - movement.start.x) * eased,
         y: movement.start.y + (target.y - movement.start.y) * eased,
@@ -376,6 +379,10 @@ function getMoveDuration(distance) {
 
 function easeInOut(progress) {
   return progress < 0.5 ? 4 * progress ** 3 : 1 - (2 - 2 * progress) ** 3 / 2;
+}
+
+function easeOut(progress) {
+  return 1 - (1 - progress) ** 5;
 }
 
 function prefersReducedMotion() {
