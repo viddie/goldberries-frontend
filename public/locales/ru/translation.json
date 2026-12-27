@@ -881,12 +881,12 @@
   },
   "navigation": {
     "top_golden_list": "Top Golden List",
-    "online": "Online",
+    "online": "Онлайн",
     "campaigns_menu": {
       "name": "Кампании",
       "campaign_list": "Список кампаний",
       "rejected_challenges": "Отклоненные челленджи",
-      "discovery": "Discovery"
+      "discovery": "Обзор"
     },
     "other_menu": {
       "name": "Другое",
@@ -894,7 +894,7 @@
       "monthly_recap": "Ежемесячный обзор",
       "stats": "Статистика",
       "rules": "Правила",
-      "faq": "FAQ",
+      "faq": "ЧаВо",
       "news": "Новости",
       "changelog": "Журнал изменений",
       "map_viewer": "Просмотр карт",
