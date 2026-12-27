@@ -15,7 +15,7 @@ import {
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBook, faChevronDown, faChevronUp, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faBook, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { Trans, useTranslation } from "react-i18next";
 import { useLocalStorage } from "@uidotdev/usehooks";
 
@@ -189,17 +189,24 @@ function SearchHistory({ history, onSelect, onRemove }) {
             onRemove={() => onRemove(term)}
           />
         ))}
+        {canExpand && (
+          <Button
+            size="small"
+            onClick={() => setExpanded(!expanded)}
+            disableRipple
+            sx={{
+              minWidth: 0,
+              p: 0,
+              "&:hover, &.Mui-focusVisible": {
+                backgroundColor: "transparent",
+                textDecoration: "underline",
+              },
+            }}
+          >
+            {expanded ? t("show_less") : t("show_all", { count: history.length })}
+          </Button>
+        )}
       </Stack>
-      {canExpand && (
-        <Button
-          size="small"
-          onClick={() => setExpanded(!expanded)}
-          endIcon={<FontAwesomeIcon icon={expanded ? faChevronUp : faChevronDown} size="sm" />}
-          sx={{ mt: 0.5, ml: -0.75, px: 0.75 }}
-        >
-          {expanded ? t("show_less") : t("show_all", { count: history.length })}
-        </Button>
-      )}
     </Stack>
   );
 }
