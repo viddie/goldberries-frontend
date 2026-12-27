@@ -54,6 +54,7 @@ import {
   faServer,
   faSignIn,
   faSignOut,
+  faSpellCheck,
   faSquarePollHorizontal,
   faTable,
   faUser,
@@ -143,6 +144,7 @@ import { PageManageTags } from "./pages/manage/Tags";
 import { PageManageChallenges } from "./pages/manage/Challenges";
 import { PageFileUpload } from "./pages/manage/FileUpload";
 import { PageManagePosts } from "./pages/manage/Posts";
+import { PageManageSearchAbbreviations } from "./pages/manage/SearchAbbreviations";
 import { PageManageServerSettings } from "./pages/manage/ServerSettings";
 import { PageManageActions } from "./pages/manage/Actions";
 import { PageSubmissionQueue } from "./pages/manage/SubmissionQueue";
@@ -269,6 +271,14 @@ const router = createBrowserRouter([
             element: (
               <ProtectedRoute needsHelper redirect="manage/tags">
                 <PageManageTags />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "search-abbreviations",
+            element: (
+              <ProtectedRoute needsHelper redirect="manage/search-abbreviations">
+                <PageManageSearchAbbreviations />
               </ProtectedRoute>
             ),
           },
@@ -671,6 +681,11 @@ export function Layout() {
           name: t("internal_menu.manage_tags"),
           path: "/manage/tags",
           icon: <FontAwesomeIcon icon={faTags} />,
+        },
+        {
+          name: t("internal_menu.manage_search_abbreviations"),
+          path: "/manage/search-abbreviations",
+          icon: <FontAwesomeIcon icon={faSpellCheck} />,
         },
         {
           name: t("internal_menu.test"),
