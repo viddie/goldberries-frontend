@@ -181,12 +181,15 @@ function ManageSearchAbbreviations() {
         actions={[ModalButtons.cancel, ModalButtons.delete]}
       >
         {deleteModal.data && (
-          <Typography variant="body1">
-            <Trans
-              i18nKey="manage.search_abbreviations.modals.delete.description"
-              values={{ name: getEntryName(deleteModal.data, type, t_g) ?? `#${deleteModal.data.id}` }}
-            />
-          </Typography>
+          <>
+            <Typography variant="body1">
+              <Trans
+                i18nKey="manage.search_abbreviations.modals.delete.description"
+                values={{ name: getEntryName(deleteModal.data, type, t_g) ?? `#${deleteModal.data.id}` }}
+              />
+            </Typography>
+            <MapCampaignName map={deleteModal.data.map} />
+          </>
         )}
       </CustomModal>
     </Stack>
@@ -208,11 +211,7 @@ function AbbreviationsRow({ entry, type, onEdit, onDelete }) {
         ) : (
           <StyledLink to={`/${type}/${entry.id}`}>{name}</StyledLink>
         )}
-        {entry.map && entry.map.name !== entry.map.campaign.name && (
-          <Typography variant="caption" color="text.secondary" component="div">
-            {entry.map.campaign.name}
-          </Typography>
-        )}
+        <MapCampaignName map={entry.map} />
       </TableCell>
       <TableCell>
         <Stack direction="row" gap={0.5} flexWrap="wrap">
@@ -245,6 +244,17 @@ function AbbreviationsRow({ entry, type, onEdit, onDelete }) {
   );
 }
 
+function MapCampaignName({ map }) {
+  const { t: t_g } = useTranslation(undefined, { keyPrefix: "general" });
+  if (!map || isSameName(map)) return null;
+
+  return (
+    <Typography variant="caption" color="text.secondary" component="div">
+      {getCampaignName(map.campaign, t_g)}
+    </Typography>
+  );
+}
+
 function FormSearchAbbreviations({ type, entry, entries, onSave }) {
   const { t } = useTranslation(undefined, { keyPrefix: "manage.search_abbreviations" });
   const { t: t_g } = useTranslation(undefined, { keyPrefix: "general" });
@@ -272,7 +282,12 @@ function FormSearchAbbreviations({ type, entry, entries, onSave }) {
   return (
     <Stack direction="column" gap={2}>
       <Typography variant="h6">{t(isNew ? "form.title_new" : "form.title_edit")}</Typography>
-      {!isNew && <Typography variant="body1">{getEntryName(entry, type, t_g)}</Typography>}
+      {!isNew && (
+        <div>
+          <Typography variant="body1">{getEntryName(entry, type, t_g)}</Typography>
+          <MapCampaignName map={entry.map} />
+        </div>
+      )}
       {isNew && type === "campaign" && <CampaignSelect selected={target} setSelected={onSelectTarget} />}
       {isNew && type === "map" && <FullMapSelect value={target} setValue={onSelectTarget} />}
       {existingEntry && (
@@ -320,12 +335,18 @@ function FormSearchAbbreviations({ type, entry, entries, onSave }) {
 function getEntryName(entry, type, t_g) {
   const object = entry[type];
   if (object === null) return null;
-  return type === "campaign" ? getCampaignName(object, t_g) : getMapNameClean(object, object.campaign, t_g);
+  if (type === "campaign") return getCampaignName(object, t_g);
+  return getMapNameClean(object, object.campaign, t_g, !isSameName(object));
+}
+
+function isSameName(map) {
+  return map.name === map.campaign.name;
 }
 
 function matchesFilter(entry, type, filter, t_g) {
   const search = filter.trim().toLowerCase();
-  const texts = [getEntryName(entry, type, t_g) ?? "", entry.map?.campaign.name ?? "", ...entry.abbreviations];
+  const campaignName = entry.map ? getCampaignName(entry.map.campaign, t_g) : "";
+  const texts = [getEntryName(entry, type, t_g) ?? "", campaignName, ...entry.abbreviations];
   return texts.some((text) => text.toLowerCase().includes(search));
 }
 
