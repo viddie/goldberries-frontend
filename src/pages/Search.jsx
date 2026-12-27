@@ -1,9 +1,21 @@
-import { useEffect, useState } from "react";
-import { Divider, Grid, Stack, Tab, Tabs, TextField, Typography } from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import {
+  Box,
+  Button,
+  ButtonBase,
+  Divider,
+  Grid,
+  IconButton,
+  Stack,
+  Tab,
+  Tabs,
+  TextField,
+  Typography,
+} from "@mui/material";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDebouncedCallback } from "use-debounce";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faBook } from "@fortawesome/free-solid-svg-icons";
+import { faBook, faChevronDown, faChevronUp, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { Trans, useTranslation } from "react-i18next";
 import { useLocalStorage } from "@uidotdev/usehooks";
 
@@ -28,12 +40,16 @@ import {
   StyledExternalLink,
 } from "../components/basic";
 
+const SEARCH_HISTORY_MAX_ENTRIES = 50;
+const SEARCH_HISTORY_COLLAPSED_ENTRIES = 5;
+
 export function PageSearch({ isDirectSearch = false }) {
   const { t } = useTranslation(undefined, { keyPrefix: "search" });
   const { q } = useParams();
   const navigate = useNavigate();
   const [search, setSearch] = useState(q || "");
   const [, setTab] = useLocalStorage("search_selected_tab", "maps");
+  const [history, setHistory] = useLocalStorage("search_history", []);
 
   useEffect(() => {
     setTab("maps"); // Reset to maps tab once per opening the search
@@ -51,6 +67,21 @@ export function PageSearch({ isDirectSearch = false }) {
         navigate("/search/" + newSearch, { replace: true });
       }
     }
+  };
+
+  const addToHistory = (term) => {
+    const newHistory = addSearchHistoryEntry(history, term);
+    if (newHistory !== history) setHistory(newHistory);
+  };
+  const removeFromHistory = (term) => {
+    setHistory(history.filter((entry) => entry !== term));
+  };
+  const selectFromHistory = (term) => {
+    addToHistory(term);
+    updateSearch(term);
+  };
+  const onClickResults = (event) => {
+    if (event.target.closest("a")) addToHistory(search);
   };
 
   useEffect(() => {
@@ -86,10 +117,14 @@ export function PageSearch({ isDirectSearch = false }) {
       <DebouncedTextField
         value={search}
         setValue={updateSearch}
+        onCommit={addToHistory}
         label={t("search_label")}
         isDirectSearch={isDirectSearch}
         sx={{ mb: 0 }}
       />
+      {!search && history.length > 0 && (
+        <SearchHistory history={history} onSelect={selectFromHistory} onRemove={removeFromHistory} />
+      )}
       {search && search.length < 3 && search.length > 0 && (
         <Typography variant="body1" color="gray">
           {t("feedback.min_length", { count: 3 })}
@@ -124,8 +159,87 @@ export function PageSearch({ isDirectSearch = false }) {
           />
         </Typography>
       )}
-      {search && search.length >= 1 && <SearchDisplay search={search} />}
+      {search && search.length >= 1 && (
+        <Box onClickCapture={onClickResults} onAuxClickCapture={onClickResults}>
+          <SearchDisplay search={search} />
+        </Box>
+      )}
     </BasicContainerBox>
+  );
+}
+
+function SearchHistory({ history, onSelect, onRemove }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "search" });
+  const [expanded, setExpanded] = useState(false);
+
+  const canExpand = history.length > SEARCH_HISTORY_COLLAPSED_ENTRIES;
+  const shownHistory = expanded ? history : history.slice(0, SEARCH_HISTORY_COLLAPSED_ENTRIES);
+
+  return (
+    <Stack direction="column" alignItems="flex-start" sx={{ mt: 1.5 }}>
+      <Typography variant="body2" color="gray" sx={{ mb: 0.5 }}>
+        {t("recent_searches")}
+      </Typography>
+      <Stack direction="row" flexWrap="wrap" columnGap={3} sx={{ maxWidth: "100%" }}>
+        {shownHistory.map((term) => (
+          <SearchHistoryEntry
+            key={term}
+            term={term}
+            onSelect={() => onSelect(term)}
+            onRemove={() => onRemove(term)}
+          />
+        ))}
+      </Stack>
+      {canExpand && (
+        <Button
+          size="small"
+          onClick={() => setExpanded(!expanded)}
+          endIcon={<FontAwesomeIcon icon={expanded ? faChevronUp : faChevronDown} size="sm" />}
+          sx={{ mt: 0.5, ml: -0.75, px: 0.75 }}
+        >
+          {expanded ? t("show_less") : t("show_all", { count: history.length })}
+        </Button>
+      )}
+    </Stack>
+  );
+}
+
+function SearchHistoryEntry({ term, onSelect, onRemove }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "search" });
+
+  return (
+    <Stack direction="row" alignItems="center" sx={{ maxWidth: "100%" }}>
+      <ButtonBase
+        onClick={onSelect}
+        disableRipple
+        sx={{
+          minWidth: 0,
+          py: 0.25,
+          transition: "color 0.15s",
+          "&:hover, &.Mui-focusVisible": {
+            color: "links.main",
+            textDecoration: "underline",
+          },
+        }}
+      >
+        <Typography variant="body1" noWrap>
+          {term}
+        </Typography>
+      </ButtonBase>
+      <IconButton
+        size="small"
+        onClick={onRemove}
+        aria-label={t("remove_recent_search", { term })}
+        sx={{
+          width: 28,
+          height: 28,
+          color: "text.secondary",
+          "&:hover": { color: "error.main", backgroundColor: "transparent" },
+        }}
+      >
+        <FontAwesomeIcon icon={faXmark} size="sm" />
+      </IconButton>
+    </Stack>
   );
 }
 
@@ -423,10 +537,27 @@ function SearchResultTabs({ search, maps, campaigns, authors }) {
   );
 }
 
-function DebouncedTextField({ value, setValue, label, clearOnFocus = false, isDirectSearch, sx = {} }) {
+function DebouncedTextField({
+  value,
+  setValue,
+  onCommit,
+  label,
+  clearOnFocus = false,
+  isDirectSearch,
+  sx = {},
+}) {
   const [valueInternal, setValueInternal] = useState(value);
   const setValueDebounced = useDebouncedCallback(setValue, 250);
   const navigate = useNavigate();
+
+  const onUnmountRef = useRef(null);
+  onUnmountRef.current = () => {
+    if (isDirectSearch) onCommit(valueInternal);
+  };
+
+  useEffect(() => {
+    return () => onUnmountRef.current();
+  }, []);
 
   useEffect(() => {
     setValueInternal(value);
@@ -434,6 +565,7 @@ function DebouncedTextField({ value, setValue, label, clearOnFocus = false, isDi
 
   const onKeyDown = (event) => {
     if (event.key === "Enter") {
+      onCommit(valueInternal);
       if (isDirectSearch) {
         navigate("/search/" + encodeURIComponent(valueInternal));
       } else {
@@ -462,6 +594,20 @@ function DebouncedTextField({ value, setValue, label, clearOnFocus = false, isDi
       autoFocus
     />
   );
+}
+
+/**
+ * Move a search term to the front of the search history, dropping case-insensitive duplicates and the oldest entries.
+ * @param {string[]} history current search history, newest first
+ * @param {string} term search term to add
+ * @returns updated search history, or the same array if the term is empty
+ */
+function addSearchHistoryEntry(history, term) {
+  const trimmed = term.trim();
+  if (trimmed === "") return history;
+
+  const others = history.filter((entry) => entry.toLowerCase() !== trimmed.toLowerCase());
+  return [trimmed, ...others].slice(0, SEARCH_HISTORY_MAX_ENTRIES);
 }
 
 /**

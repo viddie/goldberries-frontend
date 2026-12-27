@@ -279,6 +279,7 @@ export function PostDetail({ type, id }) {
 }
 
 function PostAuthor({ post, noEdited = false, isPreview = false }) {
+  const { t: t_g } = useTranslation(undefined, { keyPrefix: "general" });
   const theme = useTheme();
   const colorSecondary = theme.palette.text.secondary;
 
@@ -304,7 +305,7 @@ function PostAuthor({ post, noEdited = false, isPreview = false }) {
         ·
       </Typography>
       <Typography variant="body2" color={colorSecondary}>
-        by
+        {t_g("by")}
       </Typography>
       <PlayerChip player={post.author} size="small" />
     </Stack>
