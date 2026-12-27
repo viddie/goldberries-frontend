@@ -154,9 +154,16 @@ export function PageTopGoldenList({ defaultType = null, defaultId = null }) {
       }}
     >
       <HeadTitle title={title} />
-      <Stack direction="column" gap={compactMode ? 0.5 : 1} sx={{ mb: 1 }}>
+      <Stack
+        direction="column"
+        gap={compactMode ? 0.5 : 1}
+        sx={{ mb: 1, minWidth: { xs: 0, sm: "min-content" } }}
+      >
         <BorderedBox
           sx={{
+            position: { xs: "static", sm: "sticky" },
+            left: theme.spacing(1),
+            maxWidth: { xs: "100%", sm: `calc(100vw - ${theme.spacing(4)})` },
             p: 1,
             minWidth: 0,
             flexShrink: 1,

@@ -12,10 +12,8 @@ import {
   TextField,
   Tooltip,
   Typography,
-  useMediaQuery,
 } from "@mui/material";
 import { useEffect, useState } from "react";
-import { useTheme } from "@emotion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCalendarXmark,
@@ -73,8 +71,6 @@ export function SubmissionFilter({
   const { t } = useTranslation(undefined, { keyPrefix: "components.submission_filter" });
   const { t: t_g } = useTranslation(undefined, { keyPrefix: "general" });
   const { t: t_im } = useTranslation(undefined, { keyPrefix: "components.input_methods" });
-  const theme = useTheme();
-  const isMdScreen = useMediaQuery(theme.breakpoints.up("md"));
   const [localFilter, setLocalFilter] = useState(filter);
 
   const handleClick = (event) => {
@@ -202,7 +198,7 @@ export function SubmissionFilter({
           }
         }
         transformOrigin={transformOrigin}
-        disableScrollLock={isMdScreen ? false : true}
+        disableScrollLock
         slotProps={{
           paper: {
             sx: {

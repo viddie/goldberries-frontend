@@ -131,7 +131,7 @@ export function TglMoreButton({
           }
         }
         transformOrigin={transformOrigin}
-        disableScrollLock={isMdScreen ? false : true}
+        disableScrollLock
         slotProps={{
           paper: {
             sx: {
