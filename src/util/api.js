@@ -341,6 +341,18 @@ export function fetchSearch(search, searchIn) {
   });
 }
 
+//#region /search/abbreviations
+export function fetchSearchAbbreviations() {
+  return axios.get("/search/abbreviations");
+}
+export function postSearchAbbreviations(data) {
+  return axios.post("/search/abbreviations", data);
+}
+export function deleteSearchAbbreviations({ type, id }) {
+  return axios.delete("/search/abbreviations", { params: { type, id } });
+}
+//#endregion
+
 export function fetchLogs(page, perPage, level, topic, search, start_date, end_date) {
   return axios.get("/logging", {
     params: {

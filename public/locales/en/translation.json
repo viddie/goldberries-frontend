@@ -907,6 +907,7 @@
       "manage_challenges": "Manage Challenges",
       "actions": "Actions",
       "manage_tags": "Manage Tags",
+      "manage_search_abbreviations": "Search Abbreviations",
       "manage_accounts": "Manage Accounts",
       "manage_badges": "Manage Badges",
       "file_upload": "File Upload",
@@ -1182,6 +1183,40 @@
           "all": "Clear all assignments",
           "selected": "Clear assignments for selected values only",
           "warning": "This action cannot be undone."
+        }
+      }
+    },
+    "search_abbreviations": {
+      "title": "Search Abbreviations",
+      "description": "Manage the abbreviations that campaigns and maps can be found with in the search. Searching for the exact abbreviation shows the campaign or map at the top of the results.",
+      "abbreviations": "Abbreviations",
+      "actions": "Actions",
+      "filter": "Filter by name or abbreviation",
+      "no_entries": "No abbreviations found",
+      "deleted_campaign": "Deleted campaign (ID: {{id}})",
+      "deleted_map": "Deleted map (ID: {{id}})",
+      "buttons": {
+        "add": "Add Abbreviations",
+        "edit": "Edit Abbreviations",
+        "delete": "Delete Abbreviations"
+      },
+      "feedback": {
+        "saved": "Abbreviations saved",
+        "deleted": "Abbreviations deleted"
+      },
+      "form": {
+        "title_new": "Add Abbreviations",
+        "title_edit": "Edit Abbreviations",
+        "abbreviations_note": "Press Enter after each abbreviation, or separate them with commas. Upper and lower case doesn't matter.",
+        "existing_note_campaign": "This campaign already has abbreviations. They have been added to the list below.",
+        "existing_note_map": "This map already has abbreviations. They have been added to the list below.",
+        "required": "Add at least one abbreviation",
+        "too_long": "Abbreviations can't be longer than {{count}} characters"
+      },
+      "modals": {
+        "delete": {
+          "title": "Delete Abbreviations",
+          "description": "Are you sure you want to delete all abbreviations of <strong>{{name}}</strong>?"
         }
       }
     }

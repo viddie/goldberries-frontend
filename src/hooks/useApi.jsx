@@ -36,6 +36,9 @@ import {
   forgotPasswordVerify,
   verifyEmail,
   fetchSearch,
+  fetchSearchAbbreviations,
+  postSearchAbbreviations,
+  deleteSearchAbbreviations,
   fetchSubmissionQueue,
   fetchSubmissionQueueInspect,
   fetchRejectedMapList,
@@ -1503,6 +1506,40 @@ export function useGetTempMapData(url, binPath) {
     queryFn: () => fetchTempMapData(url, binPath),
     retry: false,
     enabled: !!(url && binPath),
+  });
+}
+//#endregion
+
+//#region /search/abbreviations
+export function useGetSearchAbbreviations() {
+  return useQuery({
+    queryKey: ["search_abbreviations"],
+    queryFn: () => fetchSearchAbbreviations(),
+    onError: errorToast,
+  });
+}
+export function usePostSearchAbbreviations(onSuccess) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data) => postSearchAbbreviations(data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries(["search_abbreviations"]);
+      queryClient.invalidateQueries(["search"]);
+      if (onSuccess) onSuccess(response.data);
+    },
+    onError: errorToast,
+  });
+}
+export function useDeleteSearchAbbreviations(onSuccess) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data) => deleteSearchAbbreviations(data),
+    onSuccess: (response) => {
+      queryClient.invalidateQueries(["search_abbreviations"]);
+      queryClient.invalidateQueries(["search"]);
+      if (onSuccess) onSuccess(response.data);
+    },
+    onError: errorToast,
   });
 }
 //#endregion
