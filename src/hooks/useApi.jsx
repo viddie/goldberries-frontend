@@ -643,6 +643,14 @@ export function useGetMapData(id, { campaignId, binPath, checkExists } = {}) {
     enabled: !!(id || binPath),
   });
 }
+// Only the names, positions, sizes, colors and solid tiles of the rooms. Errors are not toasted, since not every map has map data
+export function useGetMapRooms(id) {
+  return useQuery({
+    queryKey: ["map_rooms", id],
+    queryFn: () => fetchMapData(id, { roomsOnly: true }),
+    enabled: !!id,
+  });
+}
 export function useCheckMapDataExists(id) {
   return useQuery({
     queryKey: ["map_data_exists", id],

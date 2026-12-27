@@ -11,7 +11,7 @@ import { TileGrid } from "./viewer/TileGrid";
 import { useViewerStore } from "./viewer/useViewerStore";
 import { LAYERS, isRoomHidden } from "./viewer/entity_definitions";
 
-const ROOM_COLORS = [
+export const ROOM_COLORS = [
   "#ffffff", // 0 - white
   "#f6735e", // 1 - red
   "#85f65e", // 2 - green

@@ -518,12 +518,13 @@ export function fetchTempMapData(url, binPath, checkExists = false) {
   if (checkExists) params.check_exists = "true";
   return axios.get("/admin/temp-map-data", { params });
 }
-export function fetchMapData(id, { campaignId, binPath, checkExists } = {}) {
+export function fetchMapData(id, { campaignId, binPath, checkExists, roomsOnly } = {}) {
   const params = {};
   if (id) params.id = id;
   if (binPath) params.bin_path = binPath;
   if (campaignId) params.campaign_id = campaignId;
   if (checkExists) params.check_exists = true;
+  if (roomsOnly) params.rooms_only = true;
   return axios.get("/map/data", { params });
 }
 

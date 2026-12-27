@@ -2813,12 +2813,18 @@
     },
     "session_history": "Session History",
     "wishlist": "Wishlist",
+    "display_options": "Display Options",
     "layout": {
-      "normal": "Normal layout",
       "compact": "Compact layout"
     },
     "long_history": "Long session history (last {{count}} updates)",
     "debug_room_names": "Use debug room names",
+    "minimap_options": {
+      "title": "Minimap",
+      "show": "Show minimap",
+      "room_colors": "Use room colors",
+      "path": "Show path taken"
+    },
     "recent_winners": {
       "tooltip": "Recent wins",
       "title": "Recent Winners",
@@ -3045,6 +3051,12 @@
     "campaigns_text": "All campaigns made by this author."
   },
   "map_data": {
+    "minimap": {
+      "label": "Minimap",
+      "recenter": "Back to the current room",
+      "open_full": "Open full minimap",
+      "close_full": "Close full minimap"
+    },
     "campaign_data": {
       "title": "Campaign Data",
       "not_available": "This campaign has not been processed yet, or is unavailable for other reasons.",

@@ -1,6 +1,16 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Box, Button, ButtonGroup, Collapse, Stack, Tooltip, Typography, useMediaQuery } from "@mui/material";
+import {
+  Box,
+  Button,
+  Collapse,
+  Divider,
+  Popover,
+  Stack,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
 import { useLocalStorage } from "@uidotdev/usehooks";
 import { useTheme } from "@emotion/react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -14,13 +24,16 @@ import {
   faFlag,
   faInfoCircle,
   faLink,
+  faMap,
   faMapLocationDot,
+  faPalette,
   faPowerOff,
   faReply,
   faRightFromBracket,
+  faRoute,
   faSkull,
+  faSliders,
   faStopwatch,
-  faTableList,
   faTag,
   faTrophy,
 } from "@fortawesome/free-solid-svg-icons";
@@ -37,6 +50,7 @@ import {
 import {
   getQueryData,
   ONLINE_PLAYERS_REFRESH_SECONDS,
+  useGetMapRooms,
   useGetOnlinePlayers,
   useGetTwitchLiveStatus,
 } from "../hooks/useApi";
@@ -61,6 +75,7 @@ import {
   PlayerLink,
 } from "../components/goldberries";
 import { WishlistDetailsTooltip } from "../components/likes";
+import { MapMinimap } from "../components/map_data/MapMinimap";
 import {
   getCampaignName,
   getChallengeCampaign,
@@ -102,6 +117,9 @@ const PROGRESS_BAR_RADIUS = 5;
 const PLAYER_LABEL_GAP = 8;
 // Markers closer than this (in % of the bar) get their labels pushed apart to avoid overlapping
 const MARKER_LABEL_MIN_DISTANCE = 15;
+const MINIMAP_GRID_COLUMNS = "minmax(0, 72fr) minmax(0, 28fr)";
+const MINIMAP_HEIGHT = 120;
+const MINIMAP_MOBILE_HEIGHT = 200;
 const DEATH_COLOR = "#e53935";
 const RESET_COLOR = "#90caf9";
 const EXIT_COLOR = "#bdbdbd";
@@ -169,31 +187,13 @@ export function PageOnline() {
             historySize={historySize}
             debugRoomNames={debugRoomNames}
           />
-          <ButtonGroup>
-            <LayoutButton
-              icon={faTableList}
-              label={t("layout.normal")}
-              active={!compact}
-              onClick={() => setLayout("normal")}
-            />
-            <LayoutButton
-              icon={faBars}
-              label={t("layout.compact")}
-              active={compact}
-              onClick={() => setLayout("compact")}
-            />
-          </ButtonGroup>
-          <LayoutButton
-            icon={faClockRotateLeft}
-            label={t("long_history", { count: HISTORY_SIZE_LONG })}
-            active={longHistory}
-            onClick={() => setLongHistory((prev) => !prev)}
-          />
-          <LayoutButton
-            icon={faBug}
-            label={t("debug_room_names")}
-            active={debugRoomNames}
-            onClick={() => setDebugRoomNames((prev) => !prev)}
+          <DisplayOptionsButton
+            layout={layout}
+            setLayout={setLayout}
+            longHistory={longHistory}
+            setLongHistory={setLongHistory}
+            debugRoomNames={debugRoomNames}
+            setDebugRoomNames={setDebugRoomNames}
           />
         </Stack>
       </Stack>
@@ -454,14 +454,112 @@ function getRecentWins(entries) {
   return wins.sort((a, b) => getTime(b) - getTime(a));
 }
 
-// Icon-only toggle button. A regular Button (instead of an IconButton), so it can be used in a ButtonGroup
-function LayoutButton({ icon, label, active, onClick, ...props }) {
+function DisplayOptionsButton({
+  layout,
+  setLayout,
+  longHistory,
+  setLongHistory,
+  debugRoomNames,
+  setDebugRoomNames,
+}) {
+  const { t } = useTranslation(undefined, { keyPrefix: "online" });
+  const [showMinimap, setShowMinimap] = useLocalStorage("online_show_minimap", true);
+  const [roomColors, setRoomColors] = useLocalStorage("online_minimap_room_colors", true);
+  const [showPath, setShowPath] = useLocalStorage("online_minimap_path", true);
+  const [anchorEl, setAnchorEl] = useState(null);
+
   return (
-    <Tooltip title={label} arrow>
-      <CustomIconButton variant={active ? "contained" : "outlined"} onClick={onClick} {...props}>
+    <>
+      <Tooltip title={t("display_options")} arrow>
+        <CustomIconButton
+          aria-label={t("display_options")}
+          aria-haspopup="true"
+          onClick={(e) => setAnchorEl(e.currentTarget)}
+        >
+          <FontAwesomeIcon icon={faSliders} />
+        </CustomIconButton>
+      </Tooltip>
+      <Popover
+        open={anchorEl !== null}
+        anchorEl={anchorEl}
+        onClose={() => setAnchorEl(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+        transformOrigin={{ vertical: "top", horizontal: "right" }}
+        disableScrollLock
+        slotProps={{ paper: { sx: { mt: 0.5, p: 1.5 } } }}
+      >
+        <Stack direction="column" gap={1}>
+          <DisplayOption
+            icon={faBars}
+            label={t("layout.compact")}
+            active={layout === "compact"}
+            onChange={(active) => setLayout(active ? "compact" : "normal")}
+          />
+          <DisplayOption
+            icon={faClockRotateLeft}
+            label={t("long_history", { count: HISTORY_SIZE_LONG })}
+            active={longHistory}
+            onChange={setLongHistory}
+          />
+          <DisplayOption
+            icon={faBug}
+            label={t("debug_room_names")}
+            active={debugRoomNames}
+            onChange={setDebugRoomNames}
+          />
+          <Divider sx={{ mt: 0.5 }} />
+          <Typography variant="subtitle2" color="text.secondary">
+            {t("minimap_options.title")}
+          </Typography>
+          <DisplayOption
+            icon={faMap}
+            label={t("minimap_options.show")}
+            active={showMinimap}
+            onChange={setShowMinimap}
+          />
+          <DisplayOption
+            icon={faPalette}
+            label={t("minimap_options.room_colors")}
+            active={roomColors}
+            onChange={setRoomColors}
+            disabled={!showMinimap}
+          />
+          <DisplayOption
+            icon={faRoute}
+            label={t("minimap_options.path")}
+            active={showPath}
+            onChange={setShowPath}
+            disabled={!showMinimap}
+          />
+        </Stack>
+      </Popover>
+    </>
+  );
+}
+
+// Icon toggle button with a label. Clicking the label toggles the option as well
+function DisplayOption({ icon, label, active, onChange, disabled = false }) {
+  return (
+    <Stack
+      component="label"
+      direction="row"
+      alignItems="center"
+      gap={1.5}
+      sx={{ cursor: disabled ? "default" : "pointer" }}
+    >
+      <CustomIconButton
+        variant={active ? "contained" : "outlined"}
+        aria-pressed={active}
+        disabled={disabled}
+        onClick={() => onChange(!active)}
+        sx={{ width: 46 }}
+      >
         <FontAwesomeIcon icon={icon} />
       </CustomIconButton>
-    </Tooltip>
+      <Typography variant="body1" color={disabled ? "text.disabled" : "text.primary"}>
+        {label}
+      </Typography>
+    </Stack>
   );
 }
 
@@ -1000,8 +1098,43 @@ const MARKER_LABEL_TRANSFORMS = {
   left: "translateX(calc(-100% + 1px))",
 };
 
-// Info about the current room and run, shown above the session history graph
+// Info about the current room and run next to a minimap (if enabled and there is map data), shown above the session history graph
 function CurrentRunInfo({ statuses, status }) {
+  const theme = useTheme();
+  const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
+  const [showMinimap] = useLocalStorage("online_show_minimap", true);
+  const [roomColors] = useLocalStorage("online_minimap_room_colors", true);
+  const [showPath] = useLocalStorage("online_minimap_path", true);
+  const map = status.challenge?.map ?? null;
+  const visitedRooms = useMemo(() => getVisitedRooms(statuses, status), [statuses, status]);
+  const canShowMinimap = showMinimap && Boolean(map?.bin);
+  const roomsQuery = useGetMapRooms(canShowMinimap ? map.id : null);
+  const hasMinimap = canShowMinimap && !roomsQuery.isError;
+
+  if (!hasMinimap) return <CurrentRunTiles statuses={statuses} status={status} />;
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: isMdUp ? MINIMAP_GRID_COLUMNS : "minmax(0, 1fr)",
+        gap: 1,
+      }}
+    >
+      <CurrentRunTiles statuses={statuses} status={status} />
+      <MapMinimap
+        mapId={map.id}
+        mapRooms={getQueryData(roomsQuery)}
+        currentRoom={status.debug_room_name}
+        visitedRooms={visitedRooms}
+        showRoomColors={roomColors}
+        showPath={showPath}
+        minHeight={isMdUp ? MINIMAP_HEIGHT : MINIMAP_MOBILE_HEIGHT}
+      />
+    </Box>
+  );
+}
+
+function CurrentRunTiles({ statuses, status }) {
   const { t } = useTranslation(undefined, { keyPrefix: "online" });
   const { room_name: roomName, custom_room_name: customName, debug_room_name: debugName } = status;
   const map = status.challenge?.map ?? null;
@@ -1451,21 +1584,41 @@ function getBannerChipSx(status, mode) {
   };
 }
 
-// Seconds between the first status of the current run and the latest status. A run starts after a run-ending event
-// (or a win) or after changing the location. During a golden run, the run starts with its first golden status, so
-// practice before the golden run isn't counted. Returns null if the latest status ended the run
+// All statuses of the run that the given status belongs to, up to that status (newest first). A run starts after a
+// run-ending event (or a win) or after changing the location. During a golden run, the run starts with its first
+// golden status, so practice before the golden run isn't included
+function getRunStatuses(statuses, status) {
+  const isGolden = status.in_golden_run || status.event === "win";
+  const rest = statuses.slice(statuses.indexOf(status));
+  const end = rest.findIndex(
+    (previous, index) =>
+      index > 0 &&
+      (EVENT_MARKERS[previous.event] !== undefined ||
+        !isSameLocation(previous, status) ||
+        (isGolden && !previous.in_golden_run)),
+  );
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+// Seconds between the first status of the current run and the latest status. Returns null if the latest status ended
+// the run
 function getRunDuration(statuses, status) {
-  const index = statuses.indexOf(status);
-  if (index !== 0 || EVENT_MARKERS[status.event] !== undefined) return null;
-  let start = status;
-  for (let i = index + 1; i < statuses.length; i++) {
-    const previous = statuses[i];
-    if (EVENT_MARKERS[previous.event] !== undefined || !isSameLocation(previous, status)) break;
-    if (status.in_golden_run && !previous.in_golden_run) break;
-    start = previous;
-  }
+  if (statuses[0] !== status || EVENT_MARKERS[status.event] !== undefined) return null;
+  const start = getRunStatuses(statuses, status).at(-1);
   const diff = jsonDateToJsDate(status.date).getTime() - jsonDateToJsDate(start.date).getTime();
   return Math.max(0, Math.round(diff / 1000));
+}
+
+// Debug names of the rooms visited in the current (or just won) golden run, oldest first, without consecutive
+// duplicates. Outside of golden runs there is no set path through the map, so no rooms are returned
+function getVisitedRooms(statuses, status) {
+  const isWin = status.event === "win";
+  if (!isWin && (!status.in_golden_run || EVENT_MARKERS[status.event] !== undefined)) return [];
+  return getRunStatuses(statuses, status)
+    .map((runStatus) => runStatus.debug_room_name)
+    .filter((name) => name !== null)
+    .reverse()
+    .filter((name, index, names) => name !== names[index - 1]);
 }
 
 function isSameLocation(a, b) {
