@@ -1766,7 +1766,8 @@
       "personal_tgl": "Personal TGL",
       "links": "Links",
       "date_created": "Joined",
-      "total_time": "Total Time"
+      "total_time": "Total Time",
+      "total_time_tooltip": "Submissions: {{submissions}}\nWishlist: {{wishlist}}"
     },
     "about_me": {
       "no_about_me": "This player hasn't written an about me yet, but I'm sure they are up to some really cool stuff!",

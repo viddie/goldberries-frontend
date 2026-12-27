@@ -1424,6 +1424,7 @@ export function usePostChallengeLike(onSuccess) {
     onSuccess: (response, data) => {
       queryClient.invalidateQueries(["challenge_likes", data.challenge_id]);
       queryClient.invalidateQueries(["player_likes"]);
+      queryClient.invalidateQueries(["player_stats"]);
       if (onSuccess) onSuccess(response.data);
     },
     onError: errorToast,
@@ -1437,6 +1438,7 @@ export function useDeleteChallengeLike(onSuccess) {
     onSuccess: (response, { id, challengeId }) => {
       queryClient.invalidateQueries(["challenge_likes", challengeId]);
       queryClient.invalidateQueries(["player_likes"]);
+      queryClient.invalidateQueries(["player_stats"]);
       if (onSuccess) onSuccess(response);
     },
     onError: errorToast,

@@ -79,6 +79,7 @@ import {
   LoadingSpinner,
   StyledExternalLink,
   StyledLink,
+  TooltipLineBreaks,
   getErrorFromMultiple,
   parseYouTubeUrl,
 } from "../components/basic";
@@ -403,7 +404,18 @@ function PlayerDetailsTable({ player, stats, isMdScreen }) {
   // Stats
   items.push(
     <DetailsRow key="total-time" label={t("total_time")} icon={<FontAwesomeIcon icon={faClock} fixedWidth />}>
-      {secondsToDuration(stats.total_time)}
+      {stats.total_time_wishlist > 0 ? (
+        <TooltipLineBreaks
+          title={t("total_time_tooltip", {
+            submissions: secondsToDuration(stats.total_time - stats.total_time_wishlist),
+            wishlist: secondsToDuration(stats.total_time_wishlist),
+          })}
+        >
+          <span>{secondsToDuration(stats.total_time)}</span>
+        </TooltipLineBreaks>
+      ) : (
+        secondsToDuration(stats.total_time)
+      )}
     </DetailsRow>,
   );
 
