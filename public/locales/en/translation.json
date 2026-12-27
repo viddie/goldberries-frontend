@@ -929,7 +929,6 @@
       "claim_a_player": "Claim a Player",
       "my_player_page": "My Player Page",
       "my_top_goldens": "My Top Goldens",
-      "my_yearly_recap": "My Yearly Recap",
       "logout": "Logout",
       "app_version": "goldberries v{{version}}"
     },
@@ -1757,7 +1756,7 @@
       "more": "More",
       "summer_stamp_rally": "Summer Stamp Rally 2026",
       "untagged_challenges": "Untagged Challenges",
-      "yearly_recap": "Yearly Recap"
+      "wrapped": "goldberries wrapped"
     },
     "details": {
       "country": "Country",
@@ -1893,11 +1892,14 @@
       "login_hint": "<loginLink>Log in</loginLink> with a claimed player to jump straight to your own recap."
     },
     "header": {
-      "overline": "Yearly Recap",
+      "overline": "goldberries wrapped",
       "title": "<player>{{name}}</player>'s {{year}}",
       "year": "Year",
       "previous_year": "Previous year",
-      "next_year": "Next year",
+      "next_year": "Next year"
+    },
+    "intro": {
+      "text": "Another year has come to an end, let's take a look at how you spent it on goldberries",
       "first_year": "First year on goldberries.net",
       "in_progress": "{{year}} isn't over yet, so these numbers can still change."
     },
@@ -1935,7 +1937,8 @@
     },
     "hardest": {
       "title": "Hardest Clears",
-      "new_best": "New personal best tier!"
+      "new_best": "New personal best tier!",
+      "hardest_of_year": "Your hardest clear of {{year}}"
     },
     "first_clears": {
       "title": "First Clears",
@@ -1967,13 +1970,25 @@
       "total": "Total",
       "average": "Average per Clear"
     },
+    "tags": {
+      "title": "Favorite Tags",
+      "intro": "The top challenge tags on your submissions",
+      "subtitle_one": "Based on the {{formatted}} of {{total}} clears that has been tagged by the community.",
+      "subtitle_other": "Based on the {{formatted}} of {{total}} clears that have been tagged by the community.",
+      "changes_title": "Compared to Previous Years",
+      "changes_description": "Share of the clears before {{year}} → in {{year}}.",
+      "more": "More of",
+      "less": "Less of",
+      "seasons_title": "Through the Year",
+      "seasons_description": "The most common tag in each part of the year."
+    },
     "campaigns": {
       "title": "Campaigns with the Most Clears"
     },
     "objectives": {
       "title": "Objectives",
-      "full_clears_one": "{{formatted}} of these clears was a full clear.",
-      "full_clears_other": "{{formatted}} of these clears were full clears."
+      "full_clears_one": "{{formatted}} of these clears was an FC",
+      "full_clears_other": "{{formatted}} of these clears were FCs"
     },
     "standing": {
       "title": "Among All Players",
@@ -1986,16 +2001,50 @@
       "top_percent": "Top {{percent}}%",
       "rank_explanation": "Among all players with at least one clear in {{year}}."
     },
+    "suggestions": {
+      "title": "Suggestion Box",
+      "voting": "Your voting behavior:",
+      "leaning": {
+        "leaning": "Leaning",
+        "for": "-Sayer",
+        "against": "Opp",
+        "indifferent": "🐴",
+        "none": "Evenly split between all sides",
+        "opposed": "Leaning: nowhere really"
+      },
+      "voted_label": "Votes",
+      "voted_one": "Voted on {{formatted}} suggestion of other players.",
+      "voted_other": "Voted on {{formatted}} suggestions of other players.",
+      "comments_label": "Comments",
+      "comments_one": "Left a comment on {{comments}} of {{formatted}} vote.",
+      "comments_other": "Left a comment on {{comments}} of {{formatted}} votes.",
+      "comment_average": "Average: {{length}} characters (community: {{community}})",
+      "comment_longest": "Longest: {{length}} characters (community: {{community}})",
+      "yapper": "That means you are a yapper",
+      "no_yapper": "So you are not really a yapper",
+      "outcome_label": "Outcome",
+      "outcome_one": "Sided with the final decision on {{matching}} of {{formatted}} decided suggestion (indifferent votes aside).",
+      "outcome_other": "Sided with the final decision on {{matching}} of {{formatted}} decided suggestions (indifferent votes aside).",
+      "created_label": "Suggestions",
+      "created_one": "Made {{formatted}} suggestion:",
+      "created_other": "Made {{formatted}} suggestions:",
+      "created_states": "{{accepted}} accepted, {{rejected}} rejected, {{undecided}} undecided.",
+      "note": "Votes don't have a date, so they are counted for the year their suggestion was made in. Votes on own suggestions aren't counted."
+    },
+    "sync": {
+      "title": "Goldberries Sync",
+      "text": "You set up Goldberries Sync and played... probably quite a lot of stuff, but goldberries only knows the last {{max}} updates that your game sent, so we can't make stats with it"
+    },
     "years": {
       "title": "Through the Years",
       "lifetime": "Lifetime clears went from {{before}} to {{after}} in {{year}}."
     },
     "team": {
-      "label": "Team",
+      "title": "Team",
       "verified_one": "Verified or rejected {{formatted}} submission in {{year}}.",
-      "verified_other": "Verified or rejected {{formatted}} submissions in {{year}}."
-    },
-    "footnote": "Counts verified submissions by the date they were achieved, in UTC. Obsolete submissions and rejected challenges are not counted. All tiers refer to the current placements of the challenges."
+      "verified_other": "Verified or rejected {{formatted}} submissions in {{year}}.",
+      "no_activity": "No recorded verifier activity, but I'm sure you helped in some way"
+    }
   },
   "submission": {
     "title": "{{challenge}} by '{{player}}'",

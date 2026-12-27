@@ -9,9 +9,10 @@ import {
   Tab,
   Tabs,
   Typography,
+  alpha,
   useMediaQuery,
 } from "@mui/material";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useDebounce, useLocalStorage } from "@uidotdev/usehooks";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@emotion/react";
@@ -34,6 +35,7 @@ import {
   faGamepad,
   faGaugeSimpleHigh,
   faLink,
+  faTags,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { SubmissionFilterUncontrolled, getDefaultFilter } from "../components/SubmissionFilter";
@@ -59,6 +61,8 @@ import {
   DifficultyChip,
   ObjectiveIcon,
   ChallengeInline,
+  EmoteImage,
+  AnyImage,
 } from "../components/goldberries";
 import {
   getQueryData,
@@ -172,6 +176,7 @@ export function PlayerDisplay({ id, tab, setTab }) {
   const stats = getQueryData(statsQuery);
 
   const nameStyle = getPlayerNameColorStyle(player, settings);
+  const showWrappedLink = !suspended && isWrappedSeason();
 
   const title = `${player.name} - ` + t("title");
 
@@ -206,9 +211,23 @@ export function PlayerDisplay({ id, tab, setTab }) {
           {player.account.is_suspended && <SuspendedIcon reason={player.account.suspension_reason} />}
           <AccountRoleIcon account={player.account} />
           <ExRoleLabel account={player.account} />
-          <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
+          {showWrappedLink ? (
+            <Box
+              sx={{
+                flexGrow: 1,
+                display: "flex",
+                justifyContent: "center",
+                order: { xs: 1, sm: 0 },
+                width: { xs: "100%", sm: "auto" },
+              }}
+            >
+              <PlayerWrappedLink playerId={id} />
+            </Box>
+          ) : (
+            <Box sx={{ flexGrow: 1, display: { xs: "none", sm: "block" } }} />
+          )}
           <BadgeDisplay player={player} />
-          <PlayerMoreMenu playerId={id} />
+          <PlayerMoreMenu playerId={id} showWrapped={!suspended && !showWrappedLink} />
         </Stack>
 
         {/* Main content: About Me + Details Table side by side on desktop */}
@@ -268,8 +287,70 @@ export function PlayerDisplay({ id, tab, setTab }) {
 //#endregion
 
 //#region Player Header Components
-function PlayerMoreMenu({ playerId }) {
+const WRAPPED_COLOR = "#ffbf00";
+const WRAPPED_LINK_START = { month: 12, day: 24 };
+const WRAPPED_LINK_END = { month: 1, day: 14 };
+const MENU_ICON_HEIGHT = "24px";
+
+function PlayerWrappedLink({ playerId }) {
   const { t } = useTranslation(undefined, { keyPrefix: "player" });
+
+  return (
+    <Box
+      component={Link}
+      to={`/wrapped/${playerId}`}
+      sx={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 1,
+        px: 1.5,
+        py: 0.25,
+        borderRadius: 5,
+        border: `1px solid ${alpha(WRAPPED_COLOR, 0.35)}`,
+        backgroundColor: alpha(WRAPPED_COLOR, 0.08),
+        color: WRAPPED_COLOR,
+        fontWeight: "bold",
+        letterSpacing: "0.04em",
+        textDecoration: "none",
+        whiteSpace: "nowrap",
+        transition: "background-color 0.2s, border-color 0.2s, box-shadow 0.2s",
+        "& img:last-of-type": { transform: "scaleX(-1)" },
+        "&:hover, &:focus-visible": {
+          backgroundColor: alpha(WRAPPED_COLOR, 0.18),
+          borderColor: alpha(WRAPPED_COLOR, 0.8),
+          boxShadow: `0 0 14px ${alpha(WRAPPED_COLOR, 0.35)}`,
+        },
+      }}
+    >
+      <EmoteImage emote="catpog-christmas.png" alt="catpog" height="28px" />
+      {t("buttons.wrapped")}
+      <EmoteImage emote="catpog-christmas.png" alt="catpog" height="28px" />
+    </Box>
+  );
+}
+
+function PlayerMoreMenu({ playerId, showWrapped }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "player" });
+
+  const items = [
+    {
+      text: t("buttons.summer_stamp_rally"),
+      href: `/event/summer-stamp-rally/${playerId}`,
+      icon: <AnyImage path="/img/stamp/sss2.png" alt="" height={MENU_ICON_HEIGHT} />,
+    },
+    {
+      text: t("buttons.untagged_challenges"),
+      href: `/my-untagged-challenges?player_id=${playerId}`,
+      icon: faTags,
+    },
+  ];
+  if (showWrapped) {
+    items.push({
+      text: t("buttons.wrapped"),
+      href: `/wrapped/${playerId}`,
+      icon: <EmoteImage emote="catpog-christmas.png" alt="" height={MENU_ICON_HEIGHT} />,
+    });
+  }
 
   return (
     <CustomMenu
@@ -304,22 +385,18 @@ function PlayerMoreMenu({ playerId }) {
           </Box>
         </Button>
       }
-      items={[
-        {
-          text: t("buttons.summer_stamp_rally"),
-          href: `/event/summer-stamp-rally/${playerId}`,
-        },
-        {
-          text: t("buttons.untagged_challenges"),
-          href: `/my-untagged-challenges?player_id=${playerId}`,
-        },
-        {
-          text: t("buttons.yearly_recap"),
-          href: `/yearly-recap/${playerId}`,
-        },
-      ]}
+      items={items}
     />
   );
+}
+
+function isWrappedSeason() {
+  const now = new Date();
+  const month = now.getUTCMonth() + 1;
+  const day = now.getUTCDate();
+  const isAfterStart = month === WRAPPED_LINK_START.month && day >= WRAPPED_LINK_START.day;
+  const isBeforeEnd = month === WRAPPED_LINK_END.month && day < WRAPPED_LINK_END.day;
+  return isAfterStart || isBeforeEnd;
 }
 
 const ABOUT_ME_MAX_HEIGHT = 120;

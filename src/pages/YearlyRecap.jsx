@@ -1,21 +1,28 @@
-import { Box, Chip, Grid, MenuItem, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { Box, Chip, Grid, MenuItem, Stack, TextField, Tooltip, Typography, alpha } from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,
   faArrowRight,
+  faArrowTrendDown,
+  faArrowTrendUp,
   faCalendarDay,
   faCalendarDays,
+  faCheckToSlot,
   faClock,
+  faCommentDots,
   faFire,
   faFlagCheckered,
   faHourglassHalf,
+  faLightbulb,
   faRankingStar,
+  faScaleBalanced,
   faStopwatch,
+  faTag,
   faTrophy,
-  faUserCheck,
 } from "@fortawesome/free-solid-svg-icons";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
+import { Fragment } from "react";
 
 import { useAuth } from "../hooks/AuthProvider";
 import { useAppSettings } from "../hooks/AppSettingsProvider";
@@ -27,17 +34,28 @@ import {
   HeadTitle,
   LoadingSpinner,
   ObjectName,
+  SegmentedChip,
   ShareButton,
   StyledLink,
 } from "../components/basic";
 import {
+  AnyImage,
   CampaignIcon,
   ChallengeInline,
   DifficultyChip,
+  EmoteImage,
   ObjectiveIcon,
   PlayerSelect,
 } from "../components/goldberries";
 import { PlaceholderImage } from "../components/PlaceholderImage";
+import { VotesBar } from "../components/VotesBar";
+import {
+  TagTooltipContent,
+  getTagCategoryColor,
+  getTagCategoryShadeColor,
+  isImplicitTag,
+  useTagLookup,
+} from "../components/tags";
 import { API_BASE_URL, APP_URL, getDifficultiesSorted, getNewDifficultyColors } from "../util/constants";
 import {
   getCampaignName,
@@ -51,13 +69,48 @@ import {
 const FIRST_YEAR = 2018;
 const ACCENT_COLOR = "#ffbf00";
 const CARD_BACKGROUND = "#2d2d2d";
+const SECTION_FADE_DISTANCE = 200;
+const INSET_BACKGROUND = "#202020";
 const CARD_BORDER = "1px solid rgba(255,255,255,0.12)";
 const BAR_COLOR = "rgba(255,255,255,0.3)";
+const SECTION_COLORS = {
+  tiers: "#38d9a9",
+  hardest: "#ff6b6b",
+  first_clears: "#ffbf00",
+  activity: "#4dabf7",
+  time: "#b197fc",
+  tags: "#f783ac",
+  campaigns: "#69db7c",
+  objectives: "#ffa94d",
+  standing: "#22b8cf",
+  suggestions: "#e599f7",
+  sync: "#adb5bd",
+  years: "#ffd43b",
+  team: "#91a7ff",
+};
+const VOTE_COLORS = { for: "#2e9e33", against: "#c0392b", indifferent: "#7c7c7c" };
 const MIN_CAMPAIGN_CLEARS = 2;
 const MIN_BUSIEST_DAY_CLEARS = 2;
 const MIN_STREAK_DAYS = 2;
 const MIN_RAREST_CLEARS = 2;
 const MAX_TOP_PERCENT = 50;
+const BOOM_TOP_PERCENT = 1;
+const BOOM_FACTOR = 2;
+const MIN_BOOM_DIFFERENCE = 10;
+const MIN_LEANING_VOTES = 5;
+const MIN_LEANING_SHARE = 0.6;
+const LEANING_MARGIN = 0.1;
+const MIN_YAPPER_COMMENTS = 5;
+const YAPPER_AVERAGE_FACTOR = 1.5;
+const YAPPER_LONGEST_FACTOR = 0.8;
+const MIN_TAG_CLEARS = 3;
+const MAX_TAG_VALUES = 3;
+const MIN_TAG_COMPARE_CLEARS = 5;
+const MIN_TAG_CHANGE = 0.1;
+const MAX_TAG_CHANGES = 3;
+const MIN_QUARTER_CLEARS = 3;
+const MAX_SEASON_TAGS = 5;
+const PIXEL_ART_STYLE = { imageRendering: "pixelated" };
 
 //#region PageYearlyRecap
 export function PageYearlyRecap() {
@@ -111,11 +164,7 @@ function YearlyRecapPlayerSelect() {
       />
       {!auth.isLoggedIn && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-          <Trans
-            t={t}
-            i18nKey="login_hint"
-            components={{ loginLink: <StyledLink to="/login/yearly-recap" /> }}
-          />
+          <Trans t={t} i18nKey="login_hint" components={{ loginLink: <StyledLink to="/login/wrapped" /> }} />
         </Typography>
       )}
     </BasicContainerBox>
@@ -195,8 +244,24 @@ function RecapHeader({ player, year, years }) {
         <Box sx={{ minWidth: 0, maxWidth: "100%" }}>
           <Typography
             variant="overline"
-            sx={{ color: ACCENT_COLOR, fontWeight: "bold", letterSpacing: "0.15em", lineHeight: 1.5 }}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 0.75,
+              color: ACCENT_COLOR,
+              fontSize: "0.9rem",
+              fontWeight: "bold",
+              letterSpacing: "0.1em",
+              lineHeight: 1.5,
+              textTransform: "none",
+            }}
           >
+            <EmoteImage
+              emote="golden-control.png"
+              alt="golden control"
+              height="1.5em"
+              style={PIXEL_ART_STYLE}
+            />
             {t("overline")}
           </Typography>
           <Typography
@@ -279,36 +344,23 @@ function RecapHeader({ player, year, years }) {
 //#region RecapContent
 function RecapContent({ data }) {
   const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap" });
-  const navigate = useNavigate();
-  const { year, totals, years } = data;
+  const { year, totals, player } = data;
 
   const isCurrentYear = year === getCurrentYear();
   const isFirstYear = totals.clears > 0 && totals.lifetime_before === 0;
   const hasClears = totals.clears > 0;
 
   return (
-    <Stack direction="column" gap={4}>
-      {(isCurrentYear || isFirstYear) && (
-        <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap">
-          {isFirstYear && (
-            <Chip
-              label={t("header.first_year")}
-              size="small"
-              sx={{ backgroundColor: ACCENT_COLOR, color: "#000000", fontWeight: "bold" }}
-            />
-          )}
-          {isCurrentYear && (
-            <Typography variant="body2" color="text.secondary">
-              {t("header.in_progress", { year: year })}
-            </Typography>
-          )}
-        </Stack>
-      )}
+    <Stack direction="column" gap={{ xs: 2, sm: 2.5 }}>
+      <RecapIntro player={player} year={year} isCurrentYear={isCurrentYear} isFirstYear={isFirstYear} />
 
       {!hasClears && (
-        <Typography variant="h6" color="text.secondary" sx={{ textAlign: "center", py: 4 }}>
-          {t("empty", { year: year })}
-        </Typography>
+        <Stack direction="column" alignItems="center" gap={1} sx={{ py: 3 }}>
+          <EmoteImage emote="boomeline.gif" alt="boomeline" height="72px" />
+          <Typography variant="h6" color="text.secondary" sx={{ textAlign: "center" }}>
+            {t("empty", { year: year })}
+          </Typography>
+        </Stack>
       )}
 
       {hasClears && (
@@ -319,50 +371,49 @@ function RecapContent({ data }) {
           <RecapFirstClears submissions={data.first_clears} total={totals.first_clears} />
           <RecapActivity data={data} isCurrentYear={isCurrentYear} />
           <RecapTime data={data} />
+          <RecapTags data={data} />
           <RecapCampaigns campaigns={data.top_campaigns} />
           <RecapObjectives objectives={data.by_objective} fullClears={totals.full_clears} />
           <RecapStanding data={data} />
         </>
       )}
 
-      {years.length > 1 && (
-        <RecapSection title={t("years.title")}>
-          <ColumnChart
-            items={years.map((entry) => ({
-              key: entry.year,
-              label: entry.year,
-              value: entry.clears,
-              highlight: entry.year === year,
-              onClick: () => navigate(getRecapPath(data.player.id, entry.year), { replace: true }),
-            }))}
-          />
-          {hasClears && totals.lifetime_before > 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-              {t("years.lifetime", {
-                before: formatNumber(totals.lifetime_before),
-                after: formatNumber(totals.lifetime_after),
-                year: year,
-              })}
-            </Typography>
-          )}
-        </RecapSection>
-      )}
+      <RecapSuggestions data={data} />
+      <RecapSync sync={data.sync} />
+      <RecapYears data={data} />
+      <RecapTeam data={data} />
+    </Stack>
+  );
+}
 
-      {totals.verified_submissions > 0 && (
-        <FactList>
-          <Fact icon={faUserCheck} label={t("team.label")}>
-            {t("team.verified", {
-              count: totals.verified_submissions,
-              formatted: formatNumber(totals.verified_submissions),
-              year: year,
-            })}
-          </Fact>
-        </FactList>
-      )}
+function RecapIntro({ year, isCurrentYear, isFirstYear }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.intro" });
 
-      <Typography variant="caption" color="text.secondary">
-        * {t("footnote")}
-      </Typography>
+  return (
+    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="h6" sx={{ fontWeight: "normal", lineHeight: 1.5 }}>
+          {t("text")}
+        </Typography>
+        {(isCurrentYear || isFirstYear) && (
+          <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" sx={{ mt: 0.75 }}>
+            {isFirstYear && (
+              <Chip
+                icon={<EmoteImage emote="gladeline.png" alt="gladeline" height="20px" />}
+                label={t("first_year")}
+                size="small"
+                sx={{ backgroundColor: ACCENT_COLOR, color: "#000000", fontWeight: "bold" }}
+              />
+            )}
+            {isCurrentYear && (
+              <Typography variant="body2" color="text.secondary">
+                {t("in_progress", { year: year })}
+              </Typography>
+            )}
+          </Stack>
+        )}
+      </Box>
+      <EmoteImage emote="catpog-christmas.png" alt="catpog" height="80px" style={{ flexShrink: 0 }} />
     </Stack>
   );
 }
@@ -376,15 +427,25 @@ function RecapTiles({ data }) {
 
   const previousYear = years.find((entry) => entry.year === year - 1);
   let comparison = null;
+  let isBoom = false;
   if (previousYear !== undefined) {
     const difference = totals.clears - previousYear.clears;
     if (difference > 0) {
-      comparison = t("clears_more", { difference: formatNumber(difference), year: year - 1 });
+      comparison = (
+        <>
+          {t("clears_more", { difference: formatNumber(difference), year: year - 1 })} <TrendEmoji isUp />
+        </>
+      );
     } else if (difference < 0) {
-      comparison = t("clears_fewer", { difference: formatNumber(-difference), year: year - 1 });
+      comparison = (
+        <>
+          {t("clears_fewer", { difference: formatNumber(-difference), year: year - 1 })} <TrendEmoji />
+        </>
+      );
     } else {
       comparison = t("clears_same", { year: year - 1 });
     }
+    isBoom = isBigChange(totals.clears, previousYear.clears);
   }
 
   const hardestDifficulty = hardest.length > 0 ? hardest[0].challenge.difficulty : null;
@@ -398,6 +459,7 @@ function RecapTiles({ data }) {
       value: formatNumber(totals.clears),
       sub: comparison,
       accent: true,
+      emote: isBoom ? "boomeline.gif" : null,
     },
     {
       key: "campaigns",
@@ -416,6 +478,7 @@ function RecapTiles({ data }) {
         </span>
       ),
       sub: isNewBest ? t("new_best") : null,
+      emote: isNewBest ? "determineline.png" : null,
     });
   }
   if (totals.first_clears > 0) {
@@ -455,10 +518,11 @@ function RecapTiles({ data }) {
   );
 }
 
-function StatTile({ label, value, sub, accent = false }) {
+function StatTile({ label, value, sub, accent = false, emote = null }) {
   return (
     <Box
       sx={{
+        position: "relative",
         height: "100%",
         p: { xs: 1.5, sm: 2 },
         backgroundColor: CARD_BACKGROUND,
@@ -467,6 +531,11 @@ function StatTile({ label, value, sub, accent = false }) {
         borderTop: accent ? `3px solid ${ACCENT_COLOR}` : CARD_BORDER,
       }}
     >
+      {emote && (
+        <Box sx={{ position: "absolute", top: { xs: 6, sm: 10 }, right: { xs: 6, sm: 10 }, display: "flex" }}>
+          <EmoteImage emote={emote} height="44px" />
+        </Box>
+      )}
       <Typography
         sx={{
           fontSize: { xs: "1.6rem", sm: "2.1rem" },
@@ -516,7 +585,7 @@ function RecapTiers({ byDifficulty }) {
   const max = Math.max(...rows.map((row) => row.count));
 
   return (
-    <RecapSection title={t("title")}>
+    <RecapSection title={t("title")} color={SECTION_COLORS.tiers}>
       <Stack direction="column" gap={0.75}>
         {rows.map((row) => (
           <BarRow
@@ -537,14 +606,14 @@ function RecapTiers({ byDifficulty }) {
 //#region Hardest
 function RecapHardest({ data }) {
   const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.hardest" });
-  const { hardest, hardest_before } = data;
+  const { year, hardest, hardest_before } = data;
 
   if (hardest.length === 0) return null;
 
   const isNewBest = isNewHardestTier(hardest[0].challenge.difficulty, hardest_before);
 
   return (
-    <RecapSection title={t("title")}>
+    <RecapSection title={t("title")} color={SECTION_COLORS.hardest}>
       {isNewBest && (
         <Stack
           direction="row"
@@ -574,7 +643,13 @@ function RecapHardest({ data }) {
       <Grid container spacing={2}>
         {hardest.map((submission, index) => (
           <Grid item key={submission.id} xs={12} sm={index === 0 ? 12 : 6}>
-            <HighlightCard submission={submission} label={"#" + (index + 1)} large={index === 0} />
+            <HighlightCard submission={submission} label={"#" + (index + 1)} large={index === 0}>
+              {index === 0 && (
+                <>
+                  {t("hardest_of_year", { year: year })} <TextEmote emote="determineline.png" />
+                </>
+              )}
+            </HighlightCard>
           </Grid>
         ))}
       </Grid>
@@ -592,10 +667,11 @@ function RecapFirstClears({ submissions, total }) {
   const remaining = total - submissions.length;
 
   return (
-    <RecapSection
-      title={t("title")}
-      subtitle={t("description", { count: total, formatted: formatNumber(total) })}
-    >
+    <RecapSection title={t("title")} color={SECTION_COLORS.first_clears}>
+      <Typography variant="body1" sx={{ mb: 1.5 }}>
+        {t("description", { count: total, formatted: formatNumber(total) })}{" "}
+        <TextEmote emote="gladeline.png" />
+      </Typography>
       <Stack direction="column" gap={1}>
         {submissions.map((submission) => (
           <SubmissionRow key={submission.id} submission={submission} />
@@ -623,8 +699,12 @@ function RecapActivity({ data, isCurrentYear }) {
   const showLast = last_of_year !== null && last_of_year.id !== first_of_year.id;
 
   return (
-    <RecapSection title={t("title")} subtitle={t("subtitle")}>
+    <RecapSection title={t("title")} color={SECTION_COLORS.activity}>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+        {t("subtitle")}
+      </Typography>
       <ColumnChart
+        color={SECTION_COLORS.activity}
         items={by_month.map((count, month) => ({
           key: month,
           label: getMonthName(month, "short"),
@@ -682,14 +762,7 @@ function RecapTime({ data }) {
   const average = Math.round(totals.time_taken / totals.time_taken_count);
 
   return (
-    <RecapSection
-      title={t("title")}
-      subtitle={t("subtitle", {
-        count: totals.time_taken_count,
-        formatted: formatNumber(totals.time_taken_count),
-        total: formatNumber(totals.clears),
-      })}
-    >
+    <RecapSection title={t("title")} color={SECTION_COLORS.time}>
       <Grid container spacing={2}>
         <Grid item xs={12} sm={6}>
           <HighlightCard submission={longest} label={t("longest")} />
@@ -708,7 +781,228 @@ function RecapTime({ data }) {
           </FactList>
         </Grid>
       </Grid>
+      <SectionNote>
+        {t("subtitle", {
+          count: totals.time_taken_count,
+          formatted: formatNumber(totals.time_taken_count),
+          total: formatNumber(totals.clears),
+        })}
+      </SectionNote>
     </RecapSection>
+  );
+}
+//#endregion
+
+//#region Tags
+function RecapTags({ data }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.tags" });
+  const { lookup } = useTagLookup();
+  const { year, totals, tags } = data;
+
+  if (lookup === null) return null;
+
+  const tagStats = buildTagStats(tags.tags, lookup);
+  if (tagStats.length === 0) return null;
+
+  const changes = getTagChanges(tagStats);
+  const seasons = getTagSeasons(tagStats);
+  const hasChanges = changes.more.length > 0 || changes.less.length > 0;
+
+  return (
+    <RecapSection title={t("title")} color={SECTION_COLORS.tags}>
+      <Typography variant="body1" sx={{ mb: 1.5 }}>
+        {t("intro")} <TextEmote emote="gladeline.png" />
+      </Typography>
+      <FactList>
+        {tagStats.map((stat) => (
+          <Fact
+            key={stat.tag.id}
+            icon={faTag}
+            iconColor={getTagCategoryColor(stat.category)}
+            label={stat.tag.name}
+          >
+            <Stack direction="row" gap={0.75} flexWrap="wrap">
+              {stat.values
+                .filter((entry) => entry.weight > 0)
+                .slice(0, MAX_TAG_VALUES)
+                .map((entry) => (
+                  <TagShareChip
+                    key={entry.value.id}
+                    stat={stat}
+                    entry={entry}
+                    label={formatPercent(entry.share)}
+                  />
+                ))}
+            </Stack>
+          </Fact>
+        ))}
+      </FactList>
+
+      {hasChanges && (
+        <>
+          <SubHeading description={t("changes_description", { year: year })}>{t("changes_title")}</SubHeading>
+          <FactList>
+            {changes.more.length > 0 && (
+              <Fact icon={faArrowTrendUp} iconColor="#69db7c" label={t("more")}>
+                <TagChangeChips changes={changes.more} />
+              </Fact>
+            )}
+            {changes.less.length > 0 && (
+              <Fact icon={faArrowTrendDown} iconColor="#ff8787" label={t("less")}>
+                <TagChangeChips changes={changes.less} />
+              </Fact>
+            )}
+          </FactList>
+        </>
+      )}
+
+      {seasons.length > 0 && (
+        <>
+          <SubHeading description={t("seasons_description")}>{t("seasons_title")}</SubHeading>
+          <TagSeasons seasons={seasons} />
+        </>
+      )}
+
+      <SectionNote>
+        {t("subtitle", {
+          count: tags.clears,
+          formatted: formatNumber(tags.clears),
+          total: formatNumber(totals.clears),
+        })}
+      </SectionNote>
+    </RecapSection>
+  );
+}
+
+function TagShareChip({ stat, entry, label, showTag = false }) {
+  const color = getTagCategoryColor(stat.category);
+  const shade = getTagCategoryShadeColor(stat.category);
+
+  return (
+    <Tooltip
+      title={<TagTooltipContent tag={stat.tag} value={entry.value} category={stat.category} />}
+      arrow
+      placement="top"
+    >
+      <SegmentedChip
+        segments={[
+          showTag && {
+            key: "tag",
+            label: stat.tag.short ?? stat.tag.name,
+            color: color,
+            sx: { fontWeight: 500 },
+          },
+          { key: "value", label: entry.value.name, color: showTag ? shade : color },
+          { key: "share", label: label, color: shade, sx: { fontWeight: "bold" } },
+        ]}
+      />
+    </Tooltip>
+  );
+}
+
+function TagChangeChips({ changes }) {
+  return (
+    <Stack direction="row" gap={0.75} flexWrap="wrap">
+      {changes.map(({ stat, entry }) => (
+        <TagShareChip
+          key={entry.value.id}
+          stat={stat}
+          entry={entry}
+          label={formatPercent(entry.previousShare) + " → " + formatPercent(entry.share)}
+          showTag
+        />
+      ))}
+    </Stack>
+  );
+}
+
+function TagSeasons({ seasons }) {
+  const quarterCount = seasons[0].quarters.length;
+  const monthsPerQuarter = 12 / quarterCount;
+  const quarterLabels = seasons[0].quarters.map(
+    (_, quarter) =>
+      getMonthName(quarter * monthsPerQuarter, "short") +
+      " - " +
+      getMonthName((quarter + 1) * monthsPerQuarter - 1, "short"),
+  );
+
+  return (
+    <Box
+      sx={{
+        display: "grid",
+        gridTemplateColumns: {
+          xs: `repeat(${quarterCount}, minmax(0, 1fr))`,
+          sm: `auto repeat(${quarterCount}, minmax(0, 1fr))`,
+        },
+        columnGap: 1,
+        rowGap: 0.75,
+        alignItems: "center",
+      }}
+    >
+      <Box sx={{ display: { xs: "none", sm: "block" } }} />
+      {quarterLabels.map((label) => (
+        <Typography key={label} variant="caption" color="text.secondary" sx={{ textAlign: "center" }}>
+          {label}
+        </Typography>
+      ))}
+      {seasons.map(({ stat, quarters }) => (
+        <Fragment key={stat.tag.id}>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ gridColumn: { xs: "1 / -1", sm: "auto" }, fontWeight: "bold", mt: { xs: 0.5, sm: 0 } }}
+          >
+            {stat.tag.name}
+          </Typography>
+          {quarters.map((favorite, quarter) => (
+            <TagSeasonCell key={quarter} stat={stat} favorite={favorite} />
+          ))}
+        </Fragment>
+      ))}
+    </Box>
+  );
+}
+
+function TagSeasonCell({ stat, favorite }) {
+  if (favorite === null) {
+    return (
+      <Typography variant="body2" color="text.disabled" sx={{ textAlign: "center" }}>
+        -
+      </Typography>
+    );
+  }
+
+  const color = getTagCategoryColor(stat.category);
+  return (
+    <Tooltip
+      title={<TagTooltipContent tag={stat.tag} value={favorite.value} category={stat.category} />}
+      arrow
+      placement="top"
+    >
+      <Box
+        sx={{
+          px: 0.5,
+          py: 0.5,
+          borderRadius: 1,
+          border: `1px solid ${alpha(color, 0.6)}`,
+          backgroundColor: alpha(color, 0.18),
+          fontSize: "0.8125rem",
+          lineHeight: 1.25,
+          textAlign: "center",
+          overflowWrap: "anywhere",
+        }}
+      >
+        {favorite.value.name}
+        <Typography
+          component="span"
+          variant="caption"
+          color="text.secondary"
+          sx={{ display: "block", lineHeight: 1.2 }}
+        >
+          {formatPercent(favorite.share)}
+        </Typography>
+      </Box>
+    </Tooltip>
   );
 }
 //#endregion
@@ -723,7 +1017,7 @@ function RecapCampaigns({ campaigns }) {
   const max = campaigns[0].clears;
 
   return (
-    <RecapSection title={t("title")}>
+    <RecapSection title={t("title")} color={SECTION_COLORS.campaigns}>
       <Stack direction="column" gap={1.25}>
         {campaigns.map(({ campaign, clears }) => (
           <Box key={campaign.id}>
@@ -733,7 +1027,7 @@ function RecapCampaigns({ campaigns }) {
                 <ObjectName>{getCampaignName(campaign, t_g, true)}</ObjectName>
               </StyledLink>
             </Stack>
-            <BarRow value={clears} max={max} color={ACCENT_COLOR} />
+            <BarRow value={clears} max={max} color={SECTION_COLORS.campaigns} />
           </Box>
         ))}
       </Stack>
@@ -747,7 +1041,7 @@ function RecapObjectives({ objectives, fullClears }) {
   const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.objectives" });
 
   return (
-    <RecapSection title={t("title")}>
+    <RecapSection title={t("title")} color={SECTION_COLORS.objectives}>
       <Stack direction="row" gap={1} flexWrap="wrap">
         {objectives.map(({ objective, clears }) => (
           <CountChip
@@ -760,7 +1054,14 @@ function RecapObjectives({ objectives, fullClears }) {
       </Stack>
       {fullClears > 0 && (
         <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
-          {t("full_clears", { count: fullClears, formatted: formatNumber(fullClears) })}
+          {t("full_clears", { count: fullClears, formatted: formatNumber(fullClears) })}{" "}
+          <AnyImage
+            path="/icons/fullclear.png"
+            alt="Full Clear"
+            height="1.3em"
+            className="outlined"
+            style={{ verticalAlign: "middle", marginTop: "-0.2em" }}
+          />
         </Typography>
       )}
     </RecapSection>
@@ -777,7 +1078,7 @@ function CountChip({ icon, label, count }) {
         pl: 1.25,
         pr: 0.5,
         py: 0.5,
-        backgroundColor: CARD_BACKGROUND,
+        backgroundColor: INSET_BACKGROUND,
         border: CARD_BORDER,
         borderRadius: 5,
       }}
@@ -812,7 +1113,7 @@ function RecapStanding({ data }) {
   const showRarest = totals.clears >= MIN_RAREST_CLEARS;
 
   return (
-    <RecapSection title={t("title")}>
+    <RecapSection title={t("title")} color={SECTION_COLORS.standing}>
       <Grid container spacing={2}>
         {showRarest && (
           <Grid item xs={12} sm={6}>
@@ -843,6 +1144,9 @@ function RecapStanding({ data }) {
                     sx={{ backgroundColor: ACCENT_COLOR, color: "#000000", fontWeight: "bold" }}
                   />
                 )}
+                {topPercent <= BOOM_TOP_PERCENT && (
+                  <EmoteImage emote="boomeline.gif" alt="boomeline" height="32px" />
+                )}
               </Stack>
               <Typography variant="caption" color="text.secondary" sx={{ display: "block" }}>
                 {t("rank_explanation", { year: year })}
@@ -856,19 +1160,323 @@ function RecapStanding({ data }) {
 }
 //#endregion
 
-//#region Shared Components
-function RecapSection({ title, subtitle, children }) {
+//#region Suggestions
+function RecapSuggestions({ data }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.suggestions" });
+  const { suggestions } = data;
+  const { votes, community } = suggestions;
+
+  const totalVotes = votes.for + votes.against + votes.indifferent;
+  if (suggestions.created === 0 && totalVotes === 0) return null;
+
+  const undecided = suggestions.created - suggestions.accepted - suggestions.rejected;
+  const leaning = getVoteLeaning(votes);
+  const isYapper = isYapperComments(votes, community);
+
   return (
-    <Box component="section">
-      <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-        {title}
+    <RecapSection title={t("title")} color={SECTION_COLORS.suggestions}>
+      {totalVotes > 0 && (
+        <Box sx={{ mb: 2 }}>
+          <Typography variant="body1" sx={{ mb: 0.75 }}>
+            {t("voting")}
+          </Typography>
+          <VotesBar
+            size="large"
+            votesFor={votes.for}
+            votesAgainst={votes.against}
+            votesIndifferent={votes.indifferent}
+          />
+          {leaning !== null && (
+            <Box sx={{ mt: 1 }}>
+              <VoteLeaning leaning={leaning} />
+            </Box>
+          )}
+        </Box>
+      )}
+      <FactList>
+        {totalVotes > 0 && (
+          <Fact icon={faCheckToSlot} label={t("voted_label")}>
+            {t("voted", { count: totalVotes, formatted: formatNumber(totalVotes) })}
+          </Fact>
+        )}
+        {votes.comments > 0 && (
+          <Fact icon={faCommentDots} label={t("comments_label")}>
+            {t("comments", {
+              count: totalVotes,
+              comments: formatNumber(votes.comments),
+              formatted: formatNumber(totalVotes),
+            })}
+            <Typography variant="body2" color="text.secondary">
+              {t("comment_average", {
+                length: formatNumber(Math.round(votes.comment_average)),
+                community: formatNumber(Math.round(community.comment_average)),
+              })}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t("comment_longest", {
+                length: formatNumber(votes.comment_longest),
+                community: formatNumber(community.comment_longest),
+              })}
+            </Typography>
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+              {isYapper ? t("yapper") : t("no_yapper")}{" "}
+              <TextEmote emote={isYapper ? "catting.gif" : "catstare.png"} />
+            </Typography>
+          </Fact>
+        )}
+        {votes.decided > 0 && (
+          <Fact icon={faScaleBalanced} label={t("outcome_label")}>
+            {t("outcome", {
+              count: votes.decided,
+              matching: formatNumber(votes.with_outcome),
+              formatted: formatNumber(votes.decided),
+            })}
+          </Fact>
+        )}
+        {suggestions.created > 0 && (
+          <Fact icon={faLightbulb} label={t("created_label")}>
+            {t("created", { count: suggestions.created, formatted: formatNumber(suggestions.created) })}{" "}
+            {t("created_states", {
+              accepted: formatNumber(suggestions.accepted),
+              rejected: formatNumber(suggestions.rejected),
+              undecided: formatNumber(undecided),
+            })}
+          </Fact>
+        )}
+      </FactList>
+      <SectionNote>{t("note")}</SectionNote>
+    </RecapSection>
+  );
+}
+
+function VoteLeaning({ leaning }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.suggestions.leaning" });
+  const labels = {
+    for: (
+      <>
+        <EmoteImage emote="yay.png" alt="yay" height="1.5rem" />
+        {t("for")}
+      </>
+    ),
+    against: t("against"),
+    indifferent: t("indifferent"),
+  };
+
+  if (leaning.isOpposed) {
+    return (
+      <Typography variant="body2">
+        {t("opposed")} <TextEmote emote="frank.png" />
       </Typography>
-      {subtitle && (
-        <Typography variant="body2" color="text.secondary">
-          {subtitle}
+    );
+  }
+  if (leaning.votes.length === 0) {
+    return (
+      <Typography variant="body2" color="text.secondary">
+        {t("none")}
+      </Typography>
+    );
+  }
+
+  return (
+    <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
+      {!leaning.isClear && (
+        <Typography variant="body2" sx={{ fontWeight: "bold" }}>
+          {t("leaning")}
         </Typography>
       )}
-      <Box sx={{ mt: 1.5 }}>{children}</Box>
+      {leaning.votes.map((vote, index) => (
+        <Fragment key={vote}>
+          {index > 0 && <Typography variant="body2">/</Typography>}
+          <VoteLabel color={VOTE_COLORS[vote]} isEmoji={vote === "indifferent"}>
+            {labels[vote]}
+          </VoteLabel>
+        </Fragment>
+      ))}
+    </Stack>
+  );
+}
+
+function VoteLabel({ color, isEmoji = false, children }) {
+  return (
+    <Box
+      sx={{
+        px: isEmoji ? 1 : 1.5,
+        borderRadius: 5,
+        backgroundColor: color,
+        color: "#ffffff",
+        fontWeight: "bold",
+        fontSize: isEmoji ? "1.3rem" : "1rem",
+        lineHeight: "1.75rem",
+        whiteSpace: "nowrap",
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
+      {children}
+    </Box>
+  );
+}
+//#endregion
+
+//#region Sync
+function RecapSync({ sync }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.sync" });
+
+  if (sync === null) return null;
+
+  return (
+    <RecapSection title={t("title")} color={SECTION_COLORS.sync}>
+      <Typography variant="body1" sx={{ lineHeight: 1.6 }}>
+        {t("text", { max: formatNumber(sync.max_updates) })}
+        {"\u00A0"}
+        <TextEmote emote="pensiveLoaf.png" />
+      </Typography>
+    </RecapSection>
+  );
+}
+//#endregion
+
+//#region Years
+function RecapYears({ data }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.years" });
+  const navigate = useNavigate();
+  const { year, totals, years, player } = data;
+
+  if (years.length <= 1) return null;
+
+  const previousYear = years.find((entry) => entry.year === year - 1);
+  const difference = previousYear === undefined ? 0 : totals.clears - previousYear.clears;
+
+  return (
+    <RecapSection title={t("title")} color={SECTION_COLORS.years}>
+      <ColumnChart
+        color={SECTION_COLORS.years}
+        items={years.map((entry) => ({
+          key: entry.year,
+          label: entry.year,
+          value: entry.clears,
+          highlight: entry.year === year,
+          onClick: () => navigate(getRecapPath(player.id, entry.year), { replace: true }),
+        }))}
+      />
+      {totals.clears > 0 && totals.lifetime_before > 0 && (
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 1.5 }}>
+          {t("lifetime", {
+            before: formatNumber(totals.lifetime_before),
+            after: formatNumber(totals.lifetime_after),
+            year: year,
+          })}
+          {difference !== 0 && (
+            <>
+              {" "}
+              <TrendEmoji isUp={difference > 0} />
+            </>
+          )}
+        </Typography>
+      )}
+    </RecapSection>
+  );
+}
+//#endregion
+
+//#region Team
+function RecapTeam({ data }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.team" });
+  const { year, totals } = data;
+
+  const hasActivity = totals.verified_submissions > 0;
+  if (!hasActivity && !data.is_team_member) return null;
+
+  return (
+    <RecapSection title={t("title")} color={SECTION_COLORS.team}>
+      {hasActivity && (
+        <Typography variant="body1">
+          {t("verified", {
+            count: totals.verified_submissions,
+            formatted: formatNumber(totals.verified_submissions),
+            year: year,
+          })}{" "}
+          🐐
+        </Typography>
+      )}
+      {!hasActivity && (
+        <Typography variant="body1">
+          {t("no_activity")} <TextEmote emote="peaceline.png" />
+        </Typography>
+      )}
+    </RecapSection>
+  );
+}
+//#endregion
+
+//#region Shared Components
+function RecapSection({ title, color, children }) {
+  return (
+    <Box
+      component="section"
+      sx={{
+        borderRadius: 2,
+        overflow: "hidden",
+      }}
+    >
+      <Box sx={{ px: { xs: 1.5, sm: 2 }, py: 1.25, backgroundColor: alpha(color, 0.18) }}>
+        <Typography
+          variant="h5"
+          sx={{ fontWeight: "bold", fontSize: { xs: "1.25rem", sm: "1.4rem" }, lineHeight: 1.3 }}
+        >
+          {title}
+        </Typography>
+      </Box>
+      <Box
+        sx={{
+          p: { xs: 1.5, sm: 2 },
+          background: `linear-gradient(to bottom, ${alpha(color, 0.12)} 0px, ${alpha(color, 0.04)} min(45%, ${SECTION_FADE_DISTANCE * 0.45}px), ${alpha(color, 0)} min(100%, ${SECTION_FADE_DISTANCE}px))`,
+        }}
+      >
+        {children}
+      </Box>
+    </Box>
+  );
+}
+
+function SectionNote({ children }) {
+  return (
+    <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
+      {children}
+    </Typography>
+  );
+}
+
+function TrendEmoji({ isUp = false }) {
+  return (
+    <Box component="span" sx={{ color: "text.primary" }}>
+      {isUp ? "📈" : "📉"}
+    </Box>
+  );
+}
+
+function TextEmote({ emote }) {
+  return (
+    <EmoteImage
+      emote={emote}
+      alt={emote.split(".")[0]}
+      height="1.75em"
+      style={{ verticalAlign: "middle", marginTop: "-0.35em" }}
+    />
+  );
+}
+
+function SubHeading({ children, description = null }) {
+  return (
+    <Box sx={{ mt: 2.5, mb: 1, pt: 2, borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: "bold", lineHeight: 1.3 }}>
+        {children}
+      </Typography>
+      {description && (
+        <Typography variant="body2" color="text.secondary">
+          {description}
+        </Typography>
+      )}
     </Box>
   );
 }
@@ -891,7 +1499,7 @@ function HighlightCard({ submission, label, large = false, children }) {
         border: CARD_BORDER,
         borderRadius: 2,
         overflow: "hidden",
-        backgroundColor: CARD_BACKGROUND,
+        backgroundColor: INSET_BACKGROUND,
       }}
     >
       <Box sx={{ position: "relative", width: "100%", overflow: "hidden" }}>
@@ -910,7 +1518,7 @@ function HighlightCard({ submission, label, large = false, children }) {
                 left: 0,
                 right: 0,
                 height: "60%",
-                background: `linear-gradient(to bottom, transparent 0%, ${CARD_BACKGROUND} 100%)`,
+                background: `linear-gradient(to bottom, transparent 0%, ${INSET_BACKGROUND} 100%)`,
                 pointerEvents: "none",
               }}
             />
@@ -1001,7 +1609,7 @@ function BarRow({ label, labelWidth, value, max, color }) {
   );
 }
 
-function ColumnChart({ items, height = 170 }) {
+function ColumnChart({ items, height = 170, color = ACCENT_COLOR }) {
   const max = Math.max(1, ...items.map((item) => item.value));
   const labelHeight = 20;
 
@@ -1043,7 +1651,7 @@ function ColumnChart({ items, height = 170 }) {
                 height: labelHeight,
                 lineHeight: labelHeight + "px",
                 fontWeight: item.highlight ? "bold" : "normal",
-                color: item.highlight ? ACCENT_COLOR : "text.primary",
+                color: item.highlight ? color : "text.primary",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -1056,7 +1664,7 @@ function ColumnChart({ items, height = 170 }) {
                 maxWidth: 64,
                 height: `calc((100% - ${labelHeight}px) * ${item.value / max})`,
                 minHeight: item.value > 0 ? "3px" : "1px",
-                backgroundColor: item.highlight ? ACCENT_COLOR : BAR_COLOR,
+                backgroundColor: item.highlight ? color : BAR_COLOR,
                 borderRadius: "4px 4px 0 0",
               }}
             />
@@ -1068,7 +1676,7 @@ function ColumnChart({ items, height = 170 }) {
               pt: 0.25,
               borderTop: "1px solid rgba(255,255,255,0.2)",
               fontWeight: item.highlight ? "bold" : "normal",
-              color: item.highlight ? ACCENT_COLOR : "text.secondary",
+              color: item.highlight ? color : "text.secondary",
               whiteSpace: "nowrap",
               overflow: "hidden",
             }}
@@ -1098,7 +1706,7 @@ function FactList({ children, sx = {} }) {
   );
 }
 
-function Fact({ icon, label, children }) {
+function Fact({ icon, label, iconColor = undefined, children }) {
   return (
     <>
       <Typography
@@ -1106,7 +1714,7 @@ function Fact({ icon, label, children }) {
         color="text.secondary"
         sx={{ fontWeight: "bold", whiteSpace: "nowrap", mt: { xs: 0.75, sm: 0 } }}
       >
-        <FontAwesomeIcon icon={icon} fixedWidth style={{ marginRight: "6px" }} />
+        <FontAwesomeIcon icon={icon} fixedWidth color={iconColor} style={{ marginRight: "6px" }} />
         {label}
       </Typography>
       <Box sx={{ minWidth: 0 }}>{children}</Box>
@@ -1121,7 +1729,7 @@ function getCurrentYear() {
 }
 
 function getRecapPath(playerId, year = null) {
-  return `/yearly-recap/${playerId}` + (year === null ? "" : `/${year}`);
+  return `/wrapped/${playerId}` + (year === null ? "" : `/${year}`);
 }
 
 function getTileWidths(index, count) {
@@ -1134,6 +1742,134 @@ function getTileWidths(index, count) {
 
 function isNewHardestTier(hardestDifficulty, hardestBefore) {
   return hardestDifficulty !== null && hardestBefore !== null && hardestDifficulty.sort > hardestBefore.sort;
+}
+
+function isBigChange(clears, previousClears) {
+  if (Math.abs(clears - previousClears) < MIN_BOOM_DIFFERENCE) return false;
+  return clears >= previousClears * BOOM_FACTOR || clears * BOOM_FACTOR <= previousClears;
+}
+
+function getVoteLeaning(votes) {
+  const total = votes.for + votes.against + votes.indifferent;
+  if (total < MIN_LEANING_VOTES) return null;
+
+  const shares = ["for", "indifferent", "against"].map((vote) => ({
+    vote: vote,
+    share: votes[vote] / total,
+  }));
+  const topShare = Math.max(...shares.map((entry) => entry.share));
+  if (topShare >= MIN_LEANING_SHARE) {
+    return {
+      isClear: true,
+      isOpposed: false,
+      votes: [shares.find((entry) => entry.share === topShare).vote],
+    };
+  }
+
+  const close = shares.filter((entry) => entry.share >= topShare - LEANING_MARGIN).map((entry) => entry.vote);
+  return {
+    isClear: false,
+    isOpposed: close.length === 2 && !close.includes("indifferent"),
+    votes: close.length === shares.length ? [] : close,
+  };
+}
+
+function isYapperComments(votes, community) {
+  if (community === null || votes.comments === 0) return false;
+  const hasLongAverage =
+    votes.comments >= MIN_YAPPER_COMMENTS &&
+    votes.comment_average >= community.comment_average * YAPPER_AVERAGE_FACTOR;
+  const hasLongComment = votes.comment_longest >= community.comment_longest * YAPPER_LONGEST_FACTOR;
+  return hasLongAverage || hasLongComment;
+}
+
+function buildTagStats(tagEntries, lookup) {
+  const tagOrder = {};
+  lookup.categories.forEach((category) =>
+    (category.tags ?? []).forEach((tag) => (tagOrder[tag.id] = Object.keys(tagOrder).length)),
+  );
+
+  const stats = [];
+  for (const tagEntry of tagEntries) {
+    const info = lookup.tagsById[tagEntry.tag_id];
+    if (!info || isImplicitTag(info.tag) || tagEntry.clears < MIN_TAG_CLEARS) continue;
+
+    const values = tagEntry.values
+      .filter((valueEntry) => lookup.valuesById[valueEntry.tag_value_id] !== undefined)
+      .map((valueEntry) => {
+        const valueInfo = lookup.valuesById[valueEntry.tag_value_id];
+        return {
+          value: valueInfo.value,
+          index: valueInfo.index,
+          weight: valueEntry.weight,
+          share: valueEntry.weight / tagEntry.clears,
+          previousShare:
+            tagEntry.previous_clears > 0 ? valueEntry.previous_weight / tagEntry.previous_clears : null,
+          quarterWeights: valueEntry.quarter_weights,
+        };
+      })
+      .sort((a, b) => b.weight - a.weight || a.index - b.index);
+
+    stats.push({
+      tag: info.tag,
+      category: info.category,
+      clears: tagEntry.clears,
+      previousClears: tagEntry.previous_clears,
+      quarterClears: tagEntry.quarter_clears,
+      values: values,
+    });
+  }
+  return stats.sort((a, b) => tagOrder[a.tag.id] - tagOrder[b.tag.id]);
+}
+
+function getTagChanges(tagStats) {
+  const changes = [];
+  for (const stat of tagStats) {
+    if (stat.clears < MIN_TAG_COMPARE_CLEARS || stat.previousClears < MIN_TAG_COMPARE_CLEARS) continue;
+    for (const entry of stat.values) {
+      const difference = entry.share - entry.previousShare;
+      if (Math.abs(difference) >= MIN_TAG_CHANGE) {
+        changes.push({ stat: stat, entry: entry, difference: difference });
+      }
+    }
+  }
+  return {
+    more: changes
+      .filter((change) => change.difference > 0)
+      .sort((a, b) => b.difference - a.difference)
+      .slice(0, MAX_TAG_CHANGES),
+    less: changes
+      .filter((change) => change.difference < 0)
+      .sort((a, b) => a.difference - b.difference)
+      .slice(0, MAX_TAG_CHANGES),
+  };
+}
+
+function getTagSeasons(tagStats) {
+  const seasons = [];
+  for (const stat of tagStats) {
+    const quarters = stat.quarterClears.map((clears, quarter) => {
+      if (clears < MIN_QUARTER_CLEARS) return null;
+      const ranked = stat.values
+        .filter((entry) => entry.quarterWeights[quarter] > 0)
+        .sort(
+          (a, b) =>
+            b.quarterWeights[quarter] - a.quarterWeights[quarter] || b.weight - a.weight || a.index - b.index,
+        );
+      if (ranked.length === 0) return null;
+      return { value: ranked[0].value, share: ranked[0].quarterWeights[quarter] / clears };
+    });
+    const favorites = quarters.filter((favorite) => favorite !== null);
+    const distinctFavorites = new Set(favorites.map((favorite) => favorite.value.id));
+    if (favorites.length >= 2 && distinctFavorites.size >= 2) {
+      seasons.push({ stat: stat, quarters: quarters });
+    }
+  }
+  return seasons.slice(0, MAX_SEASON_TAGS);
+}
+
+function formatPercent(share) {
+  return Math.round(share * 100) + "%";
 }
 
 function formatNumber(number) {
