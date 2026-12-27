@@ -1521,6 +1521,8 @@
     "is_full_game": "Full Game?",
     "lobby_info": "Lobby Info",
     "median_time_taken": "Median Time Taken: ",
+    "hide_median_time_taken": "Hide median time taken",
+    "median_time_taken_hidden": "Median time taken is now hidden. You can turn it back on in the settings: General > Show Median Time Taken",
     "few_submissions": "(Few submissions)",
     "description": "Challenge Description",
     "status": "Challenge Status",

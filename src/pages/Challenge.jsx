@@ -35,6 +35,7 @@ import {
   faEdit,
   faExclamationTriangle,
   faExternalLink,
+  faEyeSlash,
   faFlagCheckered,
   faGaugeSimpleHigh,
   faInfoCircle,
@@ -48,6 +49,7 @@ import { faYoutube } from "@fortawesome/free-brands-svg-icons";
 import { useTranslation } from "react-i18next";
 import { memo, useEffect, useState } from "react";
 import { useTheme } from "@emotion/react";
+import { toast } from "react-toastify";
 
 import {
   BasicContainerBox,
@@ -264,6 +266,7 @@ export function ChallengeDisplay({ id, isCompact = false }) {
 
 export function MedianTimeTaken({ challenge }) {
   const { t } = useTranslation(undefined, { keyPrefix: "challenge" });
+  const { settings, setSettings } = useAppSettings();
 
   const sanitizedSubmissions = challenge.submissions
     .filter((submission) => submission.time_taken !== null)
@@ -280,12 +283,34 @@ export function MedianTimeTaken({ challenge }) {
       ? Math.round((sanitizedSubmissions[middleIndex - 1] + sanitizedSubmissions[middleIndex]) / 2)
       : sanitizedSubmissions[middleIndex];
 
+  const hideMedianTimeTaken = () => {
+    setSettings({
+      ...settings,
+      general: {
+        ...settings.general,
+        showMedianTimeTaken: false,
+      },
+    });
+    toast.info(t("median_time_taken_hidden"));
+  };
+
   return (
-    <Typography align="center" sx={{ mt: 2 }} variant="body2">
-      {t("median_time_taken")}
-      {secondsToDuration(medianTimeTaken, true)}{" "}
-      {sanitizedSubmissions.length < 5 && <TooltipInfoButton title={t("few_submissions")} fontSize="0.8em" />}
-    </Typography>
+    <Stack direction="row" alignItems="center" justifyContent="center" gap={0.5} sx={{ mt: 2 }}>
+      <Typography variant="body2">
+        {t("median_time_taken")}
+        {secondsToDuration(medianTimeTaken, true)}
+      </Typography>
+      {sanitizedSubmissions.length < 5 && <TooltipInfoButton title={t("few_submissions")} fontSize="0.7em" />}
+      <Tooltip title={t("hide_median_time_taken")} placement="top" arrow>
+        <IconButton
+          size="small"
+          onClick={hideMedianTimeTaken}
+          sx={{ p: 0.5, fontSize: "0.7em", color: "text.secondary" }}
+        >
+          <FontAwesomeIcon icon={faEyeSlash} />
+        </IconButton>
+      </Tooltip>
+    </Stack>
   );
 }
 
