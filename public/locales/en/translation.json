@@ -1935,7 +1935,7 @@
     },
     "intro": {
       "text": "Another year has come to an end, let's take a look at how you spent it on goldberries",
-      "first_year": "First year on goldberries.net",
+      "first_year": "First year on goldberries",
       "in_progress": "{{year}} isn't over yet, so these numbers can still change."
     },
     "empty": "No verified clears in {{year}}.",
@@ -1980,7 +1980,8 @@
       "description_one": "The first player ever to clear {{formatted}} challenge.",
       "description_other": "The first player ever to clear {{formatted}} challenges.",
       "more_one": "...and {{formatted}} more",
-      "more_other": "...and {{formatted}} more"
+      "more_other": "...and {{formatted}} more",
+      "less": "Show less"
     },
     "activity": {
       "title": "Activity",

@@ -340,6 +340,12 @@ export function fetchPlayerYearlyRecap(id, year = null) {
   });
 }
 
+export function fetchPlayerYearlyRecapFirstClears(id, year) {
+  return axios.get("/player/yearly-recap", {
+    params: { id: id, year: year, first_clears: true },
+  });
+}
+
 export function fetchSearch(search, searchIn) {
   return axios.get("/search", {
     params: {

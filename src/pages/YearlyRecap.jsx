@@ -1,4 +1,15 @@
-import { Box, Chip, Grid, MenuItem, Stack, TextField, Tooltip, Typography, alpha } from "@mui/material";
+import {
+  Box,
+  Chip,
+  CircularProgress,
+  Grid,
+  MenuItem,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
+  alpha,
+} from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faArrowLeft,
@@ -22,11 +33,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
-import { Fragment } from "react";
+import { Fragment, useState } from "react";
 
 import { useAuth } from "../hooks/AuthProvider";
 import { useAppSettings } from "../hooks/AppSettingsProvider";
-import { getQueryData, useGetPlayerYearlyRecap } from "../hooks/useApi";
+import { getQueryData, useGetPlayerYearlyRecap, useGetPlayerYearlyRecapFirstClears } from "../hooks/useApi";
 import {
   BasicContainerBox,
   CustomIconButton,
@@ -362,7 +373,13 @@ function RecapContent({ data }) {
           <RecapTiles data={data} />
           <RecapTiers byDifficulty={data.by_difficulty} />
           <RecapHardest data={data} />
-          <RecapFirstClears submissions={data.first_clears} total={totals.first_clears} />
+          <RecapFirstClears
+            key={`${player.id}-${year}`}
+            playerId={player.id}
+            year={year}
+            submissions={data.first_clears}
+            total={totals.first_clears}
+          />
           <RecapActivity data={data} isCurrentYear={isCurrentYear} />
           <RecapTime data={data} />
           <RecapTags data={data} />
@@ -392,12 +409,26 @@ function RecapIntro({ year, isCurrentYear, isFirstYear }) {
         {(isCurrentYear || isFirstYear) && (
           <Stack direction="row" alignItems="center" gap={1} flexWrap="wrap" sx={{ mt: 0.75 }}>
             {isFirstYear && (
-              <Chip
-                icon={<EmoteImage emote="gladeline.png" alt="gladeline" height="20px" />}
-                label={t("first_year")}
-                size="small"
-                sx={{ backgroundColor: ACCENT_COLOR, color: "#000000", fontWeight: "bold" }}
-              />
+              <Box
+                sx={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 0.75,
+                  pl: 1,
+                  pr: 1.5,
+                  py: 0.25,
+                  borderRadius: 5,
+                  backgroundColor: ACCENT_COLOR,
+                  color: "#000000",
+                  fontWeight: "bold",
+                  fontSize: "0.875rem",
+                  lineHeight: 1.5,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                <EmoteImage emote="gladeline.png" alt="gladeline" height="22px" />
+                {t("first_year")}
+              </Box>
             )}
             {isCurrentYear && (
               <Typography variant="body2" color="text.secondary">
@@ -653,12 +684,16 @@ function RecapHardest({ data }) {
 //#endregion
 
 //#region First Clears
-function RecapFirstClears({ submissions, total }) {
+function RecapFirstClears({ playerId, year, submissions, total }) {
   const { t } = useTranslation(undefined, { keyPrefix: "yearly_recap.first_clears" });
+  const [isExpanded, setIsExpanded] = useState(false);
+  const query = useGetPlayerYearlyRecapFirstClears(playerId, year, isExpanded);
 
   if (total === 0) return null;
 
   const remaining = total - submissions.length;
+  const allSubmissions = isExpanded && query.isSuccess ? getQueryData(query) : null;
+  const shownSubmissions = allSubmissions ?? submissions;
 
   return (
     <RecapSection title={t("title")} color={SECTION_COLORS.first_clears}>
@@ -667,14 +702,34 @@ function RecapFirstClears({ submissions, total }) {
         <TextEmote emote="gladeline.png" />
       </Typography>
       <Stack direction="column" gap={1}>
-        {submissions.map((submission) => (
+        {shownSubmissions.map((submission) => (
           <SubmissionRow key={submission.id} submission={submission} />
         ))}
       </Stack>
       {remaining > 0 && (
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-          {t("more", { count: remaining, formatted: formatNumber(remaining) })}
-        </Typography>
+        <Stack direction="row" alignItems="center" gap={1} sx={{ mt: 1 }}>
+          <Typography
+            component="button"
+            type="button"
+            variant="body2"
+            onClick={() => setIsExpanded(!isExpanded)}
+            sx={{
+              p: 0,
+              border: "none",
+              background: "none",
+              cursor: "pointer",
+              color: "text.secondary",
+              textDecoration: "underline dotted",
+              textUnderlineOffset: "3px",
+              "&:hover, &:focus-visible": { color: "text.primary", textDecorationStyle: "solid" },
+            }}
+          >
+            {allSubmissions === null
+              ? t("more", { count: remaining, formatted: formatNumber(remaining) })
+              : t("less")}
+          </Typography>
+          {isExpanded && query.isLoading && <CircularProgress size={14} />}
+        </Stack>
       )}
     </RecapSection>
   );
