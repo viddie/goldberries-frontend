@@ -110,7 +110,6 @@ const MIN_TAG_CHANGE = 0.1;
 const MAX_TAG_CHANGES = 3;
 const MIN_QUARTER_CLEARS = 3;
 const MAX_SEASON_TAGS = 5;
-const PIXEL_ART_STYLE = { imageRendering: "pixelated" };
 
 //#region PageYearlyRecap
 export function PageYearlyRecap() {
@@ -256,12 +255,7 @@ function RecapHeader({ player, year, years }) {
               textTransform: "none",
             }}
           >
-            <EmoteImage
-              emote="golden-control.png"
-              alt="golden control"
-              height="1.5em"
-              style={PIXEL_ART_STYLE}
-            />
+            <EmoteImage emote="golden-control.png" alt="golden control" height="1.5em" />
             {t("overline")}
           </Typography>
           <Typography
