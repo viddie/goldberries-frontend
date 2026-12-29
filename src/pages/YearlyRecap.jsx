@@ -318,7 +318,13 @@ function RecapHeader({ player, year, years }) {
           >
             {yearOptions.map((option) => (
               <MenuItem key={option} value={option}>
-                <Stack direction="row" justifyContent="space-between" gap={3} sx={{ width: "100%" }}>
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  gap={3}
+                  sx={{ width: "100%" }}
+                >
                   <span>{option}</span>
                   <Typography component="span" variant="body2" color="text.secondary">
                     {formatNumber(clearsByYear[option] ?? 0)}
