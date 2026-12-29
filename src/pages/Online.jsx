@@ -102,6 +102,10 @@ const RECENT_WINS_DIALOG_WIDTH = 900;
 const GOLDEN_COLOR = "#ffb300";
 const PROGRESS_COLOR = "#2f6fa7";
 const PB_COLOR = "#4caf50";
+// Colors of the marked rooms on the minimap
+const PB_ROOM_COLOR = "#66e06b";
+const SESSION_PB_ROOM_COLOR = "#4dd0e1";
+const DEATH_ROOM_COLOR = "#ff7043";
 const ROW_BACKGROUND = "#303030";
 const ROW_HOVER_BACKGROUND = "#383838";
 const WIN_BACKGROUND = "#3d3420";
@@ -371,7 +375,7 @@ function RecentWinnersButton({ entries, historySize, debugRoomNames }) {
 // expanded player row, but with the status updates ending at the win
 function RecentWinRow({ win, isMdUp, historySize, debugRoomNames }) {
   const [expanded, setExpanded] = useState(false);
-  const { player, status, statuses } = win;
+  const { player, status, statuses, pbRooms } = win;
 
   return (
     <Box
@@ -421,7 +425,7 @@ function RecentWinRow({ win, isMdUp, historySize, debugRoomNames }) {
       <Collapse in={expanded} unmountOnExit>
         <Box sx={{ p: 2, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
           <Stack direction="column" gap={2}>
-            <CurrentRunInfo statuses={statuses} status={status} />
+            <CurrentRunInfo statuses={statuses} status={status} pbRooms={pbRooms} />
             <SessionHistoryGraph
               statuses={statuses}
               historySize={historySize}
@@ -448,6 +452,7 @@ function getRecentWins(entries) {
         wishlist: entry.wishlist,
         status,
         statuses: entry.statuses.slice(index),
+        pbRooms: entry.pb_rooms,
       }))
       .filter((win) => win.status.event === "win" && getTime(win) >= minTime),
   );
@@ -651,7 +656,9 @@ function OnlinePlayerRow({ entry, isMdUp, compact, historySize, debugRoomNames, 
           }}
         >
           <Stack direction="column" gap={2}>
-            {mode !== "overworld" && <CurrentRunInfo statuses={entry.statuses} status={status} />}
+            {mode !== "overworld" && (
+              <CurrentRunInfo statuses={entry.statuses} status={status} pbRooms={entry.pb_rooms} />
+            )}
             <SessionHistoryGraph
               statuses={entry.statuses}
               historySize={historySize}
@@ -1099,7 +1106,8 @@ const MARKER_LABEL_TRANSFORMS = {
 };
 
 // Info about the current room and run next to a minimap (if enabled and there is map data), shown above the session history graph
-function CurrentRunInfo({ statuses, status }) {
+function CurrentRunInfo({ statuses, status, pbRooms }) {
+  const { t } = useTranslation(undefined, { keyPrefix: "online" });
   const theme = useTheme();
   const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
   const [showMinimap] = useLocalStorage("online_show_minimap", true);
@@ -1107,6 +1115,14 @@ function CurrentRunInfo({ statuses, status }) {
   const [showPath] = useLocalStorage("online_minimap_path", true);
   const map = status.challenge?.map ?? null;
   const visitedRooms = useMemo(() => getVisitedRooms(statuses, status), [statuses, status]);
+  const markers = useMemo(() => {
+    const { overallPb, sessionPb, death } = getMarkedRooms(statuses, status, pbRooms);
+    return [
+      { room: overallPb, label: t("pb"), color: PB_ROOM_COLOR },
+      { room: sessionPb, label: t("session_pb"), color: SESSION_PB_ROOM_COLOR },
+      { room: death, label: t("events.death"), color: DEATH_ROOM_COLOR },
+    ].filter((marker) => marker.room !== null);
+  }, [statuses, status, pbRooms, t]);
   const canShowMinimap = showMinimap && Boolean(map?.bin);
   const roomsQuery = useGetMapRooms(canShowMinimap ? map.id : null);
   const hasMinimap = canShowMinimap && !roomsQuery.isError;
@@ -1126,6 +1142,7 @@ function CurrentRunInfo({ statuses, status }) {
         mapRooms={getQueryData(roomsQuery)}
         currentRoom={status.debug_room_name}
         visitedRooms={visitedRooms}
+        markers={markers}
         showRoomColors={roomColors}
         showPath={showPath}
         minHeight={isMdUp ? MINIMAP_HEIGHT : MINIMAP_MOBILE_HEIGHT}
@@ -1619,6 +1636,29 @@ function getVisitedRooms(statuses, status) {
     .filter((name) => name !== null)
     .reverse()
     .filter((name, index, names) => name !== names[index - 1]);
+}
+
+// Debug names of the rooms of the PBs and of the latest death on the current map, null if unknown. Like on the progress bar,
+// the session PB is left out if it's the same as the overall PB
+function getMarkedRooms(statuses, status, pbRooms) {
+  const getPbRoom = (roomNumber) => {
+    const pbRoom = pbRooms.find(
+      (room) =>
+        room.challenge_id === status.challenge_id &&
+        room.max_room_number === status.max_room_number &&
+        room.room_number === roomNumber,
+    );
+    return pbRoom?.debug_room_name ?? null;
+  };
+  const { session_pb_room_number: sessionPb, overall_pb_room_number: overallPb } = status;
+  const death = statuses
+    .slice(statuses.indexOf(status))
+    .find((previous) => previous.event === "death" && isSameLocation(previous, status));
+  return {
+    overallPb: getPbRoom(overallPb),
+    sessionPb: sessionPb === overallPb ? null : getPbRoom(sessionPb),
+    death: death?.debug_room_name ?? null,
+  };
 }
 
 function isSameLocation(a, b) {

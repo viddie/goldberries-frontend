@@ -40,13 +40,22 @@ const ROOM_COLOR_STRENGTHS = {
 const ROOM_GAP = 1;
 const PATH_COLOR = "#ffb300";
 const PATH_WIDTH = 1;
+const MARKER_WIDTH = 2;
+// Dark lines around the marker outlines, and around the text of the labels
+const MARKER_SEPARATOR_WIDTH = 1;
+const MARKER_SEPARATOR_COLOR = "#141414";
+const MARKER_LABEL_SEPARATOR = " / ";
+const MARKER_LABEL_FONT_SIZES = { small: 10, full: 13 };
+const MARKER_LABEL_GAP = 2;
 
-// mapRooms is undefined while loading. visitedRooms are the names of the rooms visited in the current run, in order (oldest first)
+// mapRooms is undefined while loading. visitedRooms are the names of the rooms visited in the current run, in order (oldest first).
+// markers are rooms with a special outline and a label, as { room, label, color } with the name of the room
 export function MapMinimap({
   mapId,
   mapRooms,
   currentRoom,
   visitedRooms,
+  markers,
   showRoomColors,
   showPath,
   minHeight = 120,
@@ -56,7 +65,16 @@ export function MapMinimap({
   // The view follows the current room as long as center is null
   const [view, setView] = useState({ center: null, zoom: DEFAULT_ZOOM });
   const [isFull, setIsFull] = useState(false);
-  const canvasProps = { mapRooms, currentRoom, visitedRooms, showRoomColors, showPath, view, setView };
+  const canvasProps = {
+    mapRooms,
+    currentRoom,
+    visitedRooms,
+    markers,
+    showRoomColors,
+    showPath,
+    view,
+    setView,
+  };
 
   const [viewMapId, setViewMapId] = useState(mapId);
   if (viewMapId !== mapId) {
@@ -83,6 +101,7 @@ function MinimapCanvas({
   mapRooms,
   currentRoom,
   visitedRooms,
+  markers,
   showRoomColors,
   showPath,
   view,
@@ -107,6 +126,7 @@ function MinimapCanvas({
   const [size, setSize] = useState({ width: 0, height: 0 });
 
   const zoomFactor = isFull ? FULL_ZOOM_FACTOR : 1;
+  const fontFamily = theme.typography.fontFamily;
 
   const rooms = useMemo(() => (mapRooms ? getMinimapRooms(mapRooms) : []), [mapRooms]);
   const roomsByName = useMemo(() => new Map(rooms.map((room) => [room.name, room])), [rooms]);
@@ -174,13 +194,16 @@ function MinimapCanvas({
       return;
     }
     const visited = visitedRooms.map((name) => roomsByName.get(name)).filter((room) => room !== undefined);
+    const shownRooms = rooms.filter(
+      (room) =>
+        room === current || ((showFillerRooms || !room.isFiller) && !(antiSpoilerMode && room.isHidden)),
+    );
     const content = {
-      rooms: rooms.filter(
-        (room) =>
-          room === current || ((showFillerRooms || !room.isFiller) && !(antiSpoilerMode && room.isHidden)),
-      ),
+      rooms: shownRooms,
       current,
       visited: visited.filter((room) => room === current || !(antiSpoilerMode && room.isHidden)),
+      markedRooms: getMarkedRooms(shownRooms, markers),
+      labelFont: { size: MARKER_LABEL_FONT_SIZES[isFull ? "full" : "small"], family: fontFamily },
       zoom: view.zoom * zoomFactor,
       showRoomColors,
       showPath,
@@ -236,8 +259,11 @@ function MinimapCanvas({
     current,
     followedRoom,
     visitedRooms,
+    markers,
     view,
     zoomFactor,
+    isFull,
+    fontFamily,
     size,
     antiSpoilerMode,
     showFillerRooms,
@@ -393,6 +419,13 @@ function getRoomCenter(room) {
   return { x: room.x + room.width / 2, y: room.y + room.height / 2 };
 }
 
+// Groups the markers by their room, since a room can have multiple ones
+function getMarkedRooms(rooms, markers) {
+  return rooms
+    .map((room) => ({ room, markers: markers.filter((marker) => marker.room === room.name) }))
+    .filter((markedRoom) => markedRoom.markers.length > 0);
+}
+
 function getPointerPosition(e, element) {
   const rect = element.getBoundingClientRect();
   return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -450,7 +483,7 @@ function getSolidsTexture(room, color, level) {
 function drawMinimap(
   canvas,
   size,
-  { rooms, current, visited, center, zoom, showRoomColors, showPath, hasTiles },
+  { rooms, current, visited, markedRooms, labelFont, center, zoom, showRoomColors, showPath, hasTiles },
 ) {
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.round(size.width * ratio);
@@ -464,13 +497,21 @@ function drawMinimap(
   const textureScale = 1 / 2 ** textureLevel;
   ctx.imageSmoothingEnabled = scale < 1;
 
-  const visitedSet = new Set(visited);
-  const drawRoom = (room, colors) => {
+  const getRoomRect = (room) => {
     const left = toCanvasX(room.x);
     const top = toCanvasY(room.y);
     const gap = Math.round(ROOM_GAP * ratio);
-    const width = Math.max(gap, toCanvasX(room.x + room.width) - left - gap);
-    const height = Math.max(gap, toCanvasY(room.y + room.height) - top - gap);
+    return {
+      left,
+      top,
+      width: Math.max(gap, toCanvasX(room.x + room.width) - left - gap),
+      height: Math.max(gap, toCanvasY(room.y + room.height) - top - gap),
+    };
+  };
+
+  const visitedSet = new Set(visited);
+  const drawRoom = (room, colors) => {
+    const { left, top, width, height } = getRoomRect(room);
     if (left > canvas.width || top > canvas.height || left + width < 0 || top + height < 0) return;
 
     ctx.fillStyle = hasTiles(room) ? colors.background : colors.solids;
@@ -520,5 +561,104 @@ function drawMinimap(
     }
     drawRoom(current, CURRENT_ROOM_COLORS);
   }
+
+  const markedRects = markedRooms.map(({ room, markers }) => {
+    let rect = getRoomRect(room);
+    const drawOutline = (width, color) => {
+      const outer = growRect(rect, Math.max(1, Math.round(width * ratio)));
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.rect(outer.left, outer.top, outer.width, outer.height);
+      ctx.rect(rect.left, rect.top, rect.width, rect.height);
+      ctx.fill("evenodd");
+      rect = outer;
+    };
+    if (room === current && showRoomColors) rect = growRect(rect, Math.max(1, Math.round(ratio)));
+    for (const marker of markers) {
+      drawOutline(MARKER_SEPARATOR_WIDTH, MARKER_SEPARATOR_COLOR);
+      drawOutline(MARKER_WIDTH, marker.color);
+    }
+    drawOutline(MARKER_SEPARATOR_WIDTH, MARKER_SEPARATOR_COLOR);
+    return rect;
+  });
+
+  ctx.font = "bold " + labelFont.size * ratio + "px " + labelFont.family;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 3 * ratio;
+  ctx.strokeStyle = MARKER_SEPARATOR_COLOR;
+  // The direction of a label is chosen without rounding to pixels, so it doesn't change while the view is moving
+  const getExactRoomRect = (room) => ({
+    left: (room.x - center.x) * scale + canvas.width / 2,
+    top: (room.y - center.y) * scale + canvas.height / 2,
+    width: room.width * scale,
+    height: room.height * scale,
+  });
+  const exactMarkedRects = markedRooms.map(({ room }, index) =>
+    growRect(getExactRoomRect(room), (markedRects[index].width - getRoomRect(room).width) / 2),
+  );
+  const exactLabelRects = [];
+  markedRooms.forEach(({ room, markers }, index) => {
+    const parts = markers.flatMap((marker, i) => [
+      ...(i > 0 ? [{ text: MARKER_LABEL_SEPARATOR, color: DEFAULT_ROOM_COLOR }] : []),
+      { text: marker.label, color: marker.color },
+    ]);
+    const width = parts.reduce((sum, part) => sum + ctx.measureText(part.text).width, 0);
+    const getPositions = (rect) =>
+      getLabelPositions(rect, { width, height: labelFont.size * ratio }, MARKER_LABEL_GAP * ratio);
+    const obstacles = [
+      ...rooms.filter((other) => other !== room).map(getExactRoomRect),
+      ...exactMarkedRects.filter((_, i) => i !== index),
+      ...exactLabelRects,
+    ];
+    const exactPositions = getPositions(exactMarkedRects[index]);
+    const direction = exactPositions.findIndex(
+      (position) => !obstacles.some((obstacle) => doRectsOverlap(position, obstacle)),
+    );
+    if (direction === -1) return;
+
+    exactLabelRects.push(exactPositions[direction]);
+    const labelRect = getPositions(markedRects[index])[direction];
+    const y = labelRect.top + labelRect.height / 2;
+    for (const draw of ["strokeText", "fillText"]) {
+      let x = labelRect.left;
+      for (const part of parts) {
+        ctx.fillStyle = part.color;
+        ctx[draw](part.text, x, y);
+        x += ctx.measureText(part.text).width;
+      }
+    }
+  });
+}
+
+function growRect({ left, top, width, height }, amount) {
+  return {
+    left: left - amount,
+    top: top - amount,
+    width: width + 2 * amount,
+    height: height + 2 * amount,
+  };
+}
+
+function doRectsOverlap(a, b) {
+  return (
+    a.left < b.left + b.width &&
+    b.left < a.left + a.width &&
+    a.top < b.top + b.height &&
+    b.top < a.top + a.height
+  );
+}
+
+// Positions of a label next to a room, in the order they are preferred: above, below, left, right
+function getLabelPositions(rect, { width, height }, gap) {
+  const centeredLeft = rect.left + (rect.width - width) / 2;
+  const centeredTop = rect.top + (rect.height - height) / 2;
+  return [
+    { left: centeredLeft, top: rect.top - gap - height, width, height },
+    { left: centeredLeft, top: rect.top + rect.height + gap, width, height },
+    { left: rect.left - gap - width, top: centeredTop, width, height },
+    { left: rect.left + rect.width + gap, top: centeredTop, width, height },
+  ];
 }
 //#endregion
