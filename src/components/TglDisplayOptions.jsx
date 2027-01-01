@@ -245,6 +245,13 @@ export function TglMoreButton({
                     />
                   </Grid>
                 </Grid>
+                <BoolOption
+                  tKey="only_highlighted_player"
+                  value={localOptions.onlyHighlightedPlayer ?? false}
+                  setValue={(newValue) => changedOption("onlyHighlightedPlayer", newValue)}
+                  disabled={!localOptions.highlightPlayerId}
+                  noNote
+                />
               </>
             )}
           </Grid>
@@ -261,7 +268,7 @@ export function TglMoreButton({
   );
 }
 
-function BoolOption({ tKey, value, setValue, noNote = false }) {
+function BoolOption({ tKey, value, setValue, disabled = false, noNote = false }) {
   const { t: t_s } = useTranslation(undefined, { keyPrefix: "components.tgl_more_button.options" });
   const note = noNote ? undefined : t_s(`${tKey}.note`);
   const title = t_s(`${tKey}.label`);
@@ -270,6 +277,7 @@ function BoolOption({ tKey, value, setValue, noNote = false }) {
       <FormControlLabel
         label={title}
         checked={value}
+        disabled={disabled}
         onChange={(e) => setValue(e.target.checked)}
         control={<Checkbox sx={{ ml: 0 }} />}
       />
@@ -331,6 +339,7 @@ export function getDefaultOptions(isOverall = false, playerId = null) {
     showLikeCounts: true,
     useDifficultyOpinions: false,
     highlightPlayerId: playerId,
+    onlyHighlightedPlayer: false,
     version: 5,
   };
 }

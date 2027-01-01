@@ -418,6 +418,9 @@
         "highlight_player": {
           "label": "Highlight Player"
         },
+        "only_highlighted_player": {
+          "label": "Filter for Highlighted Player"
+        },
         "show_like_counts": {
           "label": "Show Like Button"
         },

@@ -308,10 +308,13 @@ function TopGoldenList({ type, id, filter, options, showMap, editSubmission, ope
   const hideEmptyTiers = !options.showEmptyTiers;
   const compactMode = options.compactMode;
   const showObsoleteSubmissions = options.showObsoleteSubmissions !== false;
-  const visibleChallenges =
-    isPlayer && !showObsoleteSubmissions
-      ? challenges.filter((challenge) => !challenge.submissions[0].is_obsolete)
-      : challenges;
+  const hidesObsolete = isPlayer && !showObsoleteSubmissions;
+  const onlyHighlightedPlayer = !isPlayer && options.onlyHighlightedPlayer && !!options.highlightPlayerId;
+  const visibleChallenges = challenges.filter((challenge) => {
+    if (hidesObsolete && challenge.submissions[0].is_obsolete) return false;
+    if (onlyHighlightedPlayer && !challenge.data.done) return false;
+    return true;
+  });
 
   // Stacked tiers: if enabled, use DIFFICULTY_STACKS (array of arrays of tier IDs) to determine the grouping.
   // If disabled, just put each tier in its own group. Then use TierStack to render each group.
@@ -378,7 +381,7 @@ function TopGoldenList({ type, id, filter, options, showMap, editSubmission, ope
         compactMode={compactMode}
         isPlayer={isPlayer}
         isEmpty={visibleChallenges.length === 0}
-        hidesObsolete={isPlayer && !showObsoleteSubmissions}
+        hasDisplayFilter={hidesObsolete || onlyHighlightedPlayer}
         onClick={openSubmissionFilter}
       />
     </Stack>
@@ -1049,7 +1052,7 @@ function DifficultyNumber({
   );
 }
 
-function HiddenTiersNotice({ type, filter, compactMode, isPlayer, isEmpty, hidesObsolete, onClick }) {
+function HiddenTiersNotice({ type, filter, compactMode, isPlayer, isEmpty, hasDisplayFilter, onClick }) {
   const { t } = useTranslation(undefined, { keyPrefix: "top_golden_list" });
   const { t: t_sf } = useTranslation(undefined, { keyPrefix: "components.submission_filter" });
   const { t: t_im } = useTranslation(undefined, { keyPrefix: "components.input_methods" });
@@ -1134,7 +1137,7 @@ function HiddenTiersNotice({ type, filter, compactMode, isPlayer, isEmpty, hides
 
   // Filters that aren't listed in the notice, but can still cause the list to be empty
   const hasUnlistedFilters =
-    filter.archived === false || filter.arbitrary === false || filter.undetermined === false || hidesObsolete;
+    filter.archived === false || filter.arbitrary === false || filter.undetermined === false || hasDisplayFilter;
   const isFiltered = hasHiddenTiers || hasActiveFilters || hasUnlistedFilters;
 
   // Don't show the notice if there's nothing to show
