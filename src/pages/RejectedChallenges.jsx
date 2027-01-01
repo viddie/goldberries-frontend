@@ -21,7 +21,7 @@ import {
   StyledLink,
   TooltipLineBreaks,
 } from "../components/basic";
-import { getQueryData, useGetRejectedChallenges, useGetRejectedMapList } from "../hooks/useApi";
+import { getQueryData, useGetRejectedChallenges } from "../hooks/useApi";
 import { getCampaignName, getChallengeCampaign, getChallengeNameShort, getMapName } from "../util/data_util";
 import { ProofExternalLinkButton } from "../components/goldberries";
 
@@ -40,52 +40,6 @@ export function PageRejectedChallenges() {
       </Typography>
       <RejectedChallengesTable />
     </BasicContainerBox>
-  );
-}
-
-// eslint-disable-next-line no-unused-vars
-function RejectedMapsTable({}) {
-  const { t } = useTranslation(undefined, { keyPrefix: "rejected_maps" });
-  const { t: t_g } = useTranslation(undefined, { keyPrefix: "general" });
-  const query = useGetRejectedMapList();
-  const maps = getQueryData(query);
-
-  return (
-    <>
-      {(query.isLoading || query.isFetching) && <LoadingSpinner />}
-      {query.isError && <ErrorDisplay error={query.error} />}
-      {(!maps || maps.length === 0) && <Typography variant="body2">{t("no_rejected_maps")}</Typography>}
-      {maps && maps.length > 0 && (
-        <TableContainer component={Paper}>
-          <Table size="small">
-            <TableHead>
-              <TableRow>
-                <TableCell>{t_g("campaign", { count: 1 })}</TableCell>
-                <TableCell>{t_g("map", { count: 1 })}</TableCell>
-                <TableCell>{t("reason")}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {maps.map((map) => (
-                <TableRow key={map.id}>
-                  <TableCell>
-                    <StyledLink to={"/campaign/" + map.campaign.id}>
-                      <ObjectName>{getCampaignName(map.campaign, t_g)}</ObjectName>
-                    </StyledLink>
-                  </TableCell>
-                  <TableCell>
-                    <StyledLink to={"/map/" + map.id}>
-                      <ObjectName>{getMapName(map, map.campaign, true, true, false)}</ObjectName>
-                    </StyledLink>
-                  </TableCell>
-                  <TableCell>{map.rejection_reason}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </TableContainer>
-      )}
-    </>
   );
 }
 
@@ -166,7 +120,7 @@ function RejectedChallengesTableResults({ challenges }) {
                         {challenge.map ? (
                           <StyledLink to={"/map/" + challenge.map.id}>
                             <ObjectName>
-                              {getMapName(challenge.map, getChallengeCampaign(challenge), true, true, false)}
+                              {getMapName(challenge.map, getChallengeCampaign(challenge))}
                             </ObjectName>
                           </StyledLink>
                         ) : (

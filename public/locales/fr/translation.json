@@ -2048,8 +2048,6 @@
       "maps_other": "{{count}} maps",
       "maps_archived_one": "{{count}} map (+{{archived}} archivée)",
       "maps_archived_other": "{{count}} Maps (+{{archived}} archivées)",
-      "maps_rejected_one": "+{{count}} map rejetée",
-      "maps_rejected_other": "+{{count}} maps rejetées",
       "links": "Liens",
       "campaign_tgl": "Top Golden List de la campagne",
       "no_download": "Cette campagne n’est plus publiquement disponible."

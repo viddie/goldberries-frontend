@@ -244,8 +244,7 @@ function CampaignDetailsGrid({ campaign }) {
   const hasMajorSort = campaign.sort_major_name !== null;
   const hasMinorSort = campaign.sort_minor_name !== null;
 
-  const validMaps = campaign.maps.filter((map) => !map.is_archived && !map.is_rejected);
-  const rejectedMapsCount = campaign.maps.filter((map) => map.is_rejected).length;
+  const validMaps = campaign.maps.filter((map) => !map.is_archived);
   const archivedMapsCount = campaign.maps.filter((map) => map.is_archived).length;
   const mapsCountStr =
     archivedMapsCount > 0
@@ -281,14 +280,7 @@ function CampaignDetailsGrid({ campaign }) {
       label={t("map_count")}
       icon={<FontAwesomeIcon icon={faListDots} fixedWidth />}
     >
-      <Stack direction="row" alignItems="center" gap={0.5} flexWrap="wrap">
-        <span>{mapsCountStr}</span>
-        {rejectedMapsCount > 0 && (
-          <Typography variant="body2" color="text.secondary">
-            {t("maps_rejected", { count: rejectedMapsCount })}
-          </Typography>
-        )}
-      </Stack>
+      <span>{mapsCountStr}</span>
     </DetailsRow>,
   );
 

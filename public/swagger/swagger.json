@@ -8873,13 +8873,10 @@
                     }
                   },
                   {
-                    "type": "string"
-                  },
-                  {
                     "type": "null"
                   }
                 ],
-                "description": "Profile links; included when customization is requested. Lists of all players send them as one string separated by tab characters."
+                "description": "Profile links; included when customization is requested."
               },
               "input_method": {
                 "oneOf": [

@@ -243,13 +243,7 @@ export function getMapLobbyInfo(map, campaign = null) {
   return lobbyInfo;
 }
 
-export function getMapName(
-  map,
-  campaign,
-  includeMapWithSide = true,
-  includeOld = true,
-  includeRejected = true,
-) {
+export function getMapName(map, campaign, includeMapWithSide = true, includeOld = true) {
   campaign = campaign || map.campaign;
 
   if (map === null || map === undefined) {
@@ -261,13 +255,12 @@ export function getMapName(
 
   const isOld = map.is_archived ?? false;
   const oldPrefix = isOld && includeOld ? "[Old] " : "";
-  const rejectedPrefix = map.is_rejected && includeRejected ? "[Rejected] " : "";
 
-  return rejectedPrefix + oldPrefix + mapName;
+  return oldPrefix + mapName;
 }
 
-export function isMapSameNameAsCampaign(map, campaign, includeOld = true, includeRejected = true) {
-  return getMapName(map, campaign, false, includeOld, includeRejected) === campaign.name;
+export function isMapSameNameAsCampaign(map, campaign, includeOld = true) {
+  return getMapName(map, campaign, false, includeOld) === campaign.name;
 }
 
 export function getSubmissionVerifier(submission) {
@@ -316,9 +309,8 @@ export function getMapNameClean(map, campaign, t, noAuthor = false) {
   }
 
   const oldPrefix = map.is_archived ? "[Old] " : "";
-  const rejectedPrefix = map.is_rejected ? "[Rejected] " : "";
 
-  return oldPrefix + rejectedPrefix + map.name + (noAuthor ? "" : " (" + t("by") + " " + authorName + ")");
+  return oldPrefix + map.name + (noAuthor ? "" : " (" + t("by") + " " + authorName + ")");
 }
 export function getCampaignName(campaign, t, noAuthor = false) {
   if (noAuthor) return campaign.name;

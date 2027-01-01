@@ -2048,8 +2048,6 @@
       "maps_other": "맵 {{count}}개",
       "maps_archived_one": "{{count}}개(+이전 버전 {{archived}}개)",
       "maps_archived_other": "{{count}}개(+이전 버전 {{archived}}개)",
-      "maps_rejected_one": "+거절된 맵 {{count}}개",
-      "maps_rejected_other": "+거절된 맵 {{count}}개",
       "links": "링크",
       "campaign_tgl": "캠페인 황금 딸기 랭킹",
       "no_download": "이 캠페인은 더 이상 공개적으로 제공되지 않습니다."

@@ -2419,8 +2419,6 @@
       "maps_other": "{{count}} Maps",
       "maps_archived_one": "{{count}} Map (+{{archived}} archived)",
       "maps_archived_other": "{{count}} Maps (+{{archived}} archived)",
-      "maps_rejected_one": "+{{count}} rejected map",
-      "maps_rejected_other": "+{{count}} rejected maps",
       "links": "Links",
       "campaign_tgl": "Campaign Top Golden List",
       "no_download": "This campaign is not publicly available anymore."

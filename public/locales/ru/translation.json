@@ -2207,8 +2207,6 @@
       "maps_other": "{{count}} карт",
       "maps_archived_one": "{{count}} карта (+{{archived}} архивировано)",
       "maps_archived_other": "{{count}} карт (+{{archived}} архивировано)",
-      "maps_rejected_one": "+{{count}} отклоненная карта",
-      "maps_rejected_other": "+{{count}} отклоненных карт",
       "links": "Ссылки",
       "campaign_tgl": "Top Golden List кампании",
       "no_download": "Эта кампания больше не находится в открытом доступе."

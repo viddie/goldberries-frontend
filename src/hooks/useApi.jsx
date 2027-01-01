@@ -43,7 +43,6 @@ import {
   deleteSearchAbbreviations,
   fetchSubmissionQueue,
   fetchSubmissionQueueInspect,
-  fetchRejectedMapList,
   fetchPlayerList,
   postPlayer,
   deleteChangelogEntry,
@@ -333,13 +332,6 @@ export function useGetMap(id) {
   });
 }
 
-export function useGetRejectedMapList() {
-  return useQuery({
-    queryKey: ["rejected_map_list"],
-    queryFn: () => fetchRejectedMapList(),
-    onError: errorToast,
-  });
-}
 export function useGetRejectedChallenges() {
   return useQuery({
     queryKey: ["rejected_challenges"],

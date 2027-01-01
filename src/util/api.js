@@ -203,9 +203,6 @@ export function fetchMap(id, challenges = true, submission = true, rejected = tr
   });
 }
 
-export function fetchRejectedMapList() {
-  return axios.get("/map/rejected");
-}
 export function fetchRejectedChallenges() {
   return axios.get("/challenge/rejected");
 }

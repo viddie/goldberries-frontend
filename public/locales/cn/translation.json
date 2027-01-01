@@ -2048,8 +2048,6 @@
       "maps_other": "{{count}}张地图",
       "maps_archived_one": "{{count}}张地图（+{{archived}}张旧版地图）",
       "maps_archived_other": "{{count}}张地图（+{{archived}}张旧版地图）",
-      "maps_rejected_one": "+{{count}}张已拒绝的地图",
-      "maps_rejected_other": "+{{count}}张已拒绝的地图",
       "links": "链接",
       "campaign_tgl": "地图包内的金草莓排行榜",
       "no_download": "此地图包已不再公开提供下载。"
