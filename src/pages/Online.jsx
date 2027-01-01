@@ -313,14 +313,13 @@ function OnlineSummary({ count }) {
   );
 }
 
-// Amount of recent wins, golden if there are any. Opens a dialog listing the recent wins
+// Amount of recent winners, golden if there are any. Opens a dialog listing the latest win of each of them
 function RecentWinnersButton({ entries, historySize, debugRoomNames }) {
   const { t } = useTranslation(undefined, { keyPrefix: "online.recent_winners" });
   const modal = useModal(null, undefined, { actions: [ModalButtons.close] });
   const theme = useTheme();
   const isMdUp = useMediaQuery(theme.breakpoints.up("md"));
   const wins = getRecentWins(entries);
-  // Counts wins instead of players, so the number matches the rows in the dialog (a player can win multiple times)
   const count = wins.length;
 
   return (
@@ -438,9 +437,9 @@ function RecentWinRow({ win, isMdUp, historySize, debugRoomNames }) {
   );
 }
 
-// All win events within the latest RECENT_WINS_SIZE status updates of each player and the last RECENT_WINS_MINUTES,
-// newest first. Each win also carries the player's status updates trimmed to end with the win (newest first), as a
-// snapshot of the winning run
+// The latest win event of each player within their latest RECENT_WINS_SIZE status updates and the last
+// RECENT_WINS_MINUTES, newest first. Each win also carries the player's status updates trimmed to end with the win
+// (newest first), as a snapshot of the winning run
 function getRecentWins(entries) {
   const getTime = (win) => jsonDateToJsDate(win.status.date).getTime();
   const minTime = Date.now() - RECENT_WINS_MINUTES * 60 * 1000;
@@ -454,7 +453,8 @@ function getRecentWins(entries) {
         statuses: entry.statuses.slice(index),
         pbRooms: entry.pb_rooms,
       }))
-      .filter((win) => win.status.event === "win" && getTime(win) >= minTime),
+      .filter((win) => win.status.event === "win" && getTime(win) >= minTime)
+      .slice(0, 1),
   );
   return wins.sort((a, b) => getTime(b) - getTime(a));
 }
