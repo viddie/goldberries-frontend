@@ -1481,6 +1481,10 @@
         "always_show_outvoted_tags": {
           "label": "Always Show Out-Voted Tags",
           "note": "Always show tag values that received fewer votes than another value of the same tag (greyed out). If disabled, they are hidden by default and can be revealed with a \"Show out-voted\" button after expanding all tags."
+        },
+        "enable_search_history": {
+          "label": "Enable Search History",
+          "note": "Remember your recent searches on this device and show them on the search page. If disabled, new searches are not remembered and the already remembered ones are hidden."
         }
       },
       "visual": {
@@ -1891,6 +1895,7 @@
     "remove_recent_search": "Remove '{{term}}' from recent searches",
     "show_all": "Show All ({{count}})",
     "show_less": "Show Less",
+    "clear_history": "Clear History",
     "no_campaigns": "No campaigns found",
     "no_maps": "No maps found",
     "no_players": "No players found",

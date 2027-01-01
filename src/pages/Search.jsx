@@ -30,6 +30,7 @@ import {
 import { CampaignGallerySingleImage, CampaignImageFull } from "../components/map_image";
 import { PlayerChip } from "../components/goldberries";
 import { getQueryData, useSearch } from "../hooks/useApi";
+import { useAppSettings } from "../hooks/AppSettingsProvider";
 import {
   BasicBox,
   BasicContainerBox,
@@ -43,9 +44,18 @@ import {
 
 const SEARCH_HISTORY_MAX_ENTRIES = 50;
 const SEARCH_HISTORY_COLLAPSED_ENTRIES = 5;
+const SEARCH_HISTORY_BUTTON_SX = {
+  minWidth: 0,
+  p: 0,
+  "&:hover, &.Mui-focusVisible": {
+    backgroundColor: "transparent",
+    textDecoration: "underline",
+  },
+};
 
 export function PageSearch({ isDirectSearch = false }) {
   const { t } = useTranslation(undefined, { keyPrefix: "search" });
+  const { settings } = useAppSettings();
   const { q } = useParams();
   const navigate = useNavigate();
   const [search, setSearch] = useState(q || "");
@@ -70,12 +80,18 @@ export function PageSearch({ isDirectSearch = false }) {
     }
   };
 
+  const historyEnabled = settings.general.enableSearchHistory ?? true;
+
   const addToHistory = (term) => {
+    if (!historyEnabled) return;
     const newHistory = addSearchHistoryEntry(history, term);
     if (newHistory !== history) setHistory(newHistory);
   };
   const removeFromHistory = (term) => {
     setHistory(history.filter((entry) => entry !== term));
+  };
+  const clearHistory = () => {
+    setHistory([]);
   };
   const selectFromHistory = (term) => {
     addToHistory(term);
@@ -123,8 +139,13 @@ export function PageSearch({ isDirectSearch = false }) {
         isDirectSearch={isDirectSearch}
         sx={{ mb: 0 }}
       />
-      {!search && history.length > 0 && (
-        <SearchHistory history={history} onSelect={selectFromHistory} onRemove={removeFromHistory} />
+      {historyEnabled && !search && history.length > 0 && (
+        <SearchHistory
+          history={history}
+          onSelect={selectFromHistory}
+          onRemove={removeFromHistory}
+          onClear={clearHistory}
+        />
       )}
       {search && search.length < 3 && search.length > 0 && (
         <Typography variant="body1" color="gray">
@@ -169,7 +190,7 @@ export function PageSearch({ isDirectSearch = false }) {
   );
 }
 
-function SearchHistory({ history, onSelect, onRemove }) {
+function SearchHistory({ history, onSelect, onRemove, onClear }) {
   const { t } = useTranslation(undefined, { keyPrefix: "search" });
   const [expanded, setExpanded] = useState(false);
 
@@ -195,16 +216,14 @@ function SearchHistory({ history, onSelect, onRemove }) {
             size="small"
             onClick={() => setExpanded(!expanded)}
             disableRipple
-            sx={{
-              minWidth: 0,
-              p: 0,
-              "&:hover, &.Mui-focusVisible": {
-                backgroundColor: "transparent",
-                textDecoration: "underline",
-              },
-            }}
+            sx={SEARCH_HISTORY_BUTTON_SX}
           >
             {expanded ? t("show_less") : t("show_all", { count: history.length })}
+          </Button>
+        )}
+        {canExpand && expanded && (
+          <Button size="small" color="error" onClick={onClear} disableRipple sx={SEARCH_HISTORY_BUTTON_SX}>
+            {t("clear_history")}
           </Button>
         )}
       </Stack>

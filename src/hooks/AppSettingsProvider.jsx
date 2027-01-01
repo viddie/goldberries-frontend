@@ -14,6 +14,7 @@ export const getDefaultSettings = () => {
       showPendingSubmissions: true,
       showMedianTimeTaken: true,
       alwaysShowOutvotedTags: false,
+      enableSearchHistory: true,
       settingsVersion: 2,
     },
     visual: {

@@ -107,6 +107,7 @@ export function AppSettingsGeneralForm() {
       ...generalSettings,
       showPendingSubmissions: settings.general.showPendingSubmissions ?? true,
       showMedianTimeTaken: settings.general.showMedianTimeTaken ?? showAverageTimeTaken ?? true,
+      enableSearchHistory: settings.general.enableSearchHistory ?? true,
     },
   });
   const doSubmit = (data) => {
@@ -255,6 +256,21 @@ export function AppSettingsGeneralForm() {
               onChange={(e) => field.onChange(e.target.checked)}
               control={<Checkbox />}
               label={t("always_show_outvoted_tags.label")}
+            />
+          )}
+        />
+      </SettingsEntry>
+
+      <SettingsEntry note={t("enable_search_history.note")}>
+        <Controller
+          name="enableSearchHistory"
+          control={form.control}
+          render={({ field }) => (
+            <FormControlLabel
+              checked={field.value}
+              onChange={(e) => field.onChange(e.target.checked)}
+              control={<Checkbox />}
+              label={t("enable_search_history.label")}
             />
           )}
         />
